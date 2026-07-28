@@ -8,7 +8,8 @@ version = "0.4.2"
 description = "Fullstack AgentCore Solution Template - A template for building AgentCore applications"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.10"
+# BI: ag-ui-strands 0.1.9 supports >=3.12,<3.14 — narrowed from upstream's >=3.10
+requires-python = ">=3.12,<3.14"
 authors = [
     { name = "AWS Professional Services", email = "aws-professional-services@amazon.com" },
 ]
@@ -51,6 +52,17 @@ agent-langgraph = [
     "mcp==1.23.0",
 ]
 
+# BI: AG-UI strands pattern deps — mirror patterns/agui-strands-agent/requirements.txt.
+# Usage: uv sync --extra agent-agui --extra dev && uv run pytest patterns/agui-strands-agent/tools/
+agent-agui = [
+    "strands-agents==1.42.0",
+    "ag-ui-strands==0.1.9",
+    "bedrock-agentcore==1.14.0",
+    "mcp==1.27.2",
+    "PyJWT[crypto]==2.13.0",
+    "requests>=2.32.0",
+]
+
 # All dependencies for local development
 all = [
     "fullstack-agentcore-solution-template[dev,agent-strands,agent-langgraph]",
@@ -61,6 +73,14 @@ Homepage = "https://github.com/aws-samples/fullstack-agentcore-solution-template
 Documentation = "https://github.com/aws-samples/fullstack-agentcore-solution-template/tree/main/docs"
 Repository = "https://github.com/aws-samples/fullstack-agentcore-solution-template"
 Issues = "https://github.com/aws-samples/fullstack-agentcore-solution-template/issues"
+
+# BI: agui extra pins newer strands/mcp than the upstream extras — never co-installed
+[tool.uv]
+conflicts = [
+    [{ extra = "agent-agui" }, { extra = "agent-strands" }],
+    [{ extra = "agent-agui" }, { extra = "agent-langgraph" }],
+    [{ extra = "agent-agui" }, { extra = "all" }],
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -86,7 +106,9 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# BI: include the BI pipeline unit tests in the agui pattern
+testpaths = ["tests", "patterns/agui-strands-agent/tools"]
+pythonpath = ["patterns/agui-strands-agent/tools"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]

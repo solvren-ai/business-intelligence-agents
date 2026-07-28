@@ -4,3 +4,6 @@ ag-ui-strands==0.1.9
 bedrock-agentcore==1.14.0
 mcp==1.27.2
 PyJWT[crypto]==2.13.0
+
+# BI: business-analysis pipeline
+requests>=2.32.0

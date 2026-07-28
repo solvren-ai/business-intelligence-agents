@@ -219,3 +219,32 @@ def get_gateway_access_token(user_id: str) -> str:
 
     logger.info("Successfully got access token")
     return access_token
+
+
+# BI: tenant extraction for multi-tenant scoping (memory actor, rate limits, tracing)
+def extract_tenant_id_from_context(context: RequestContext) -> str:
+    """
+    Extract the tenant ID from the validated JWT in the request context.
+
+    The pre-token generation Lambda injects a flat "tenant_id" claim (copied
+    from the Cognito custom:tenant_id attribute) into both id and access
+    tokens. Users without the attribute belong to the "default" tenant.
+    Falls back to "default" when no token/claim is present (local dev).
+    """
+    try:
+        request_headers = context.request_headers or {}
+        auth_header = request_headers.get("Authorization", "")
+        token = (
+            auth_header.replace("Bearer ", "")
+            if auth_header.startswith("Bearer ")
+            else auth_header
+        )
+        if not token:
+            return "default"
+        claims = jwt.decode(  # nosec B105
+            jwt=token, options={"verify_signature": False}, algorithms=["RS256"]
+        )
+        return claims.get("tenant_id") or claims.get("custom:tenant_id") or "default"
+    except Exception:
+        logger.warning("Could not extract tenant_id from JWT; using 'default'")
+        return "default"
