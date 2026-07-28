@@ -48,6 +48,19 @@ EOF
 resource "aws_cognito_user_pool" "main" {
   name = "${var.stack_name_base}-user-pool"
 
+  # BI: access-token claim customization (pre-token V2 trigger below) requires
+  # Essentials or Plus; Lite silently skips the access-token override.
+  user_pool_tier = "ESSENTIALS"
+
+  # BI: pre-token generation (V2) copies custom:tenant_id into a flat
+  # "tenant_id" claim on both id and access tokens.
+  lambda_config {
+    pre_token_generation_config {
+      lambda_arn     = aws_lambda_function.bi_pre_token.arn
+      lambda_version = "V2_0"
+    }
+  }
+
   # Admin-only user creation (self sign-up disabled)
   admin_create_user_config {
     allow_admin_create_user_only = true
@@ -95,6 +108,21 @@ resource "aws_cognito_user_pool" "main" {
     string_attribute_constraints {
       min_length = 0
       max_length = 2048
+    }
+  }
+
+  # BI: multi-tenancy — every user belongs to a tenant. Pooled deployment
+  # scopes data (memory actor_id, rate limits, tracing) by this attribute.
+  schema {
+    name                     = "tenant_id"
+    attribute_data_type      = "String"
+    required                 = false
+    mutable                  = true
+    developer_only_attribute = false
+
+    string_attribute_constraints {
+      min_length = 1
+      max_length = 64
     }
   }
 

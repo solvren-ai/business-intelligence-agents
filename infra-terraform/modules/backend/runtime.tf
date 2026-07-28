@@ -478,6 +478,9 @@ resource "aws_bedrockagentcore_agent_runtime" "main" {
       MEMORY_ID                        = aws_bedrockagentcore_memory.main.id
       STACK_NAME                       = var.stack_name_base
       GATEWAY_CREDENTIAL_PROVIDER_NAME = "${var.stack_name_base}-runtime-gateway-auth"
+      # BI: guardrail applied by tools/business_analysis.py on every model call
+      BEDROCK_GUARDRAIL_ID      = aws_bedrock_guardrail.bi_agent.guardrail_id
+      BEDROCK_GUARDRAIL_VERSION = aws_bedrock_guardrail_version.bi_agent.version
     },
     # claude-agent-sdk patterns require CLAUDE_CODE_USE_BEDROCK=1
     local.is_claude_agent_sdk ? { CLAUDE_CODE_USE_BEDROCK = "1" } : {}
