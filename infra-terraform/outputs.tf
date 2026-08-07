@@ -135,3 +135,9 @@ output "deployment_summary" {
     api_url         = module.backend.feedback_api_url
   }
 }
+
+# BI: CopilotKit runtime bridge URL for the frontend
+output "copilotkit_runtime_url" {
+  description = "CopilotKit runtime URL"
+  value       = module.backend.copilotkit_runtime_url
+}

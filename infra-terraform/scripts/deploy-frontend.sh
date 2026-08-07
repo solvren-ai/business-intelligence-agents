@@ -31,7 +31,8 @@ PATTERN=""
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TERRAFORM_DIR="$(dirname "$SCRIPT_DIR")"
 PROJECT_ROOT="$(dirname "$TERRAFORM_DIR")"
-FRONTEND_DIR="$PROJECT_ROOT/frontend"
+# BI: deploy the CopilotKit UI; upstream frontend/ stays untouched for merges
+FRONTEND_DIR="$PROJECT_ROOT/frontend-copilotkit"
 BRANCH_NAME="main"
 BUILD_DIR="build"
 
@@ -144,6 +145,8 @@ COGNITO_USER_POOL_ID=$(terraform output -raw cognito_user_pool_id 2>/dev/null)
 AMPLIFY_URL=$(terraform output -raw amplify_app_url 2>/dev/null)
 RUNTIME_ARN=$(terraform output -raw runtime_arn 2>/dev/null)
 FEEDBACK_API_URL=$(terraform output -raw feedback_api_url 2>/dev/null)
+# BI: CopilotKit runtime bridge URL consumed by frontend-copilotkit
+COPILOTKIT_RUNTIME_URL=$(terraform output -raw copilotkit_runtime_url 2>/dev/null)
 AWS_REGION=$(terraform output -json deployment_summary 2>/dev/null | jq -r '.region')
 
 # Validate required outputs
@@ -193,6 +196,7 @@ AWS_EXPORTS=$(cat <<EOF
   "agentRuntimeArn": "${RUNTIME_ARN}",
   "awsRegion": "${AWS_REGION}",
   "feedbackApiUrl": "${FEEDBACK_API_URL}",
+  "copilotKitRuntimeUrl": "${COPILOTKIT_RUNTIME_URL}",
   "agentPattern": "${PATTERN}"
 }
 EOF
@@ -210,15 +214,15 @@ log_info "Working directory: $FRONTEND_DIR"
 # Install dependencies if needed
 if [[ ! -d "node_modules" ]] || [[ "package.json" -nt "node_modules" ]]; then
     log_info "Installing dependencies..."
-    npm install
+    pnpm install  # BI: pnpm, not npm
     log_success "Dependencies installed"
 else
     log_success "Dependencies are up to date"
 fi
 
 # Build frontend
-log_info "Building Next.js app..."
-npm run build
+log_info "Building frontend..."
+pnpm run build  # BI: pnpm, not npm
 log_success "Build completed"
 
 # Verify build directory exists
