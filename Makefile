@@ -56,3 +56,32 @@ lint-cicd:
 		exit 1; \
 	fi
 	@echo -e "$(GREEN)All code quality checks passed!$(NC)"
+
+# =============================================================================
+# BI: business-intelligence targets (uv for Python, pnpm for Node)
+# =============================================================================
+
+FRONTEND_DIR := frontend-copilotkit
+PATTERN_DIR := patterns/agui-strands-agent
+
+# Install Python deps for the AG-UI strands pattern
+bi-sync:
+	uv sync --extra agent-agui --extra dev
+
+# Run the BI pipeline unit tests
+test bi-test: bi-sync
+	uv run pytest $(PATTERN_DIR)/tools/ -q
+
+# Build the CopilotKit frontend
+bi-frontend:
+	cd $(FRONTEND_DIR) && pnpm install && pnpm run build
+
+# Validate the terraform configuration
+bi-tf:
+	cd infra-terraform && terraform init -backend=false >/dev/null && terraform validate
+
+# Full local verification: python tests + frontend build + terraform validate
+bi-verify: bi-test bi-frontend bi-tf
+	@echo -e "$(GREEN)BI verification passed!$(NC)"
+
+.PHONY: bi-sync bi-test bi-frontend bi-tf bi-verify

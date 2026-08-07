@@ -12,7 +12,7 @@ Deploys the Next.js frontend to AWS Amplify by:
 4. Packaging and uploading to S3
 5. Triggering Amplify deployment
 
-Requires: Python 3.8+, AWS CLI, npm, Node.js, Terraform
+Requires: Python 3.8+, AWS CLI, pnpm, Node.js, Terraform
 No external Python dependencies - uses standard library only.
 
 Usage:
@@ -344,6 +344,8 @@ def generate_aws_exports(
         "agentRuntimeArn": outputs["runtime_arn"],
         "awsRegion": region,
         "feedbackApiUrl": outputs["feedback_api_url"],
+        # BI: CopilotKit runtime bridge URL consumed by frontend-copilotkit
+        "copilotKitRuntimeUrl": outputs.get("copilotkit_runtime_url", ""),
         "agentPattern": pattern,
     }
 
@@ -406,7 +408,8 @@ def main() -> int:
     script_dir = Path(__file__).parent.resolve()
     terraform_dir = script_dir.parent
     project_root = terraform_dir.parent
-    frontend_dir = project_root / "frontend"
+    # BI: deploy the CopilotKit UI; upstream frontend/ stays untouched for merges
+    frontend_dir = project_root / "frontend-copilotkit"
     tfvars_path = terraform_dir / "terraform.tfvars"
 
     print()
@@ -420,7 +423,7 @@ def main() -> int:
 
     # Validate prerequisites
     log_info("Validating prerequisites...")
-    prerequisites = ["npm", "aws", "node", "terraform"]
+    prerequisites = ["pnpm", "aws", "node", "terraform"]  # BI: pnpm, not npm
     for prereq in prerequisites:
         if not check_prerequisite(prereq):
             log_error(f"{prereq} is not installed")
@@ -506,7 +509,7 @@ def main() -> int:
     ):
         log_info("Installing dependencies...")
         try:
-            run_command(["npm", "install"], capture_output=False)
+            run_command(["pnpm", "install"], capture_output=False)  # BI: pnpm
             log_success("Dependencies installed")
         except subprocess.CalledProcessError:
             log_error("Failed to install dependencies")
@@ -515,9 +518,9 @@ def main() -> int:
         log_success("Dependencies are up to date")
 
     # Build frontend
-    log_info("Building Next.js app...")
+    log_info("Building frontend...")
     try:
-        run_command(["npm", "run", "build"], capture_output=False)
+        run_command(["pnpm", "run", "build"], capture_output=False)  # BI: pnpm
         log_success("Build completed")
     except subprocess.CalledProcessError:
         log_error("Build failed")

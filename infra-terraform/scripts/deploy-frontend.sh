@@ -108,7 +108,7 @@ echo ""
 
 # Validate prerequisites
 log_info "Validating prerequisites..."
-for cmd in npm aws node terraform jq; do
+for cmd in pnpm aws node terraform jq; do  # BI: pnpm, not npm
     if ! command -v $cmd &> /dev/null; then
         log_error "$cmd is not installed"
         exit 1

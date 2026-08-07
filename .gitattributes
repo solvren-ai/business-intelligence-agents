@@ -1,0 +1,4 @@
+# BI: this repo's README describes the BI solution, not the upstream template
+# (upstream's copy lives in README.FAST.md). Keep ours on upstream merges.
+# Requires: git config merge.ours.driver true
+README.md merge=ours

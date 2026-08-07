@@ -6,13 +6,20 @@ building a multi-agent business-intelligence solution.
 
 ## Upstream sync
 
+One-time, so `README.md` keeps our version on every merge (`.gitattributes`
+declares `merge=ours`, but git needs the driver registered locally):
+
+```bash
+git config merge.ours.driver true
+```
+
+Then, per sync:
+
 ```bash
 git fetch upstream
 git merge upstream/main
 # resolve conflicts (only in files listed below), then:
-uv run pytest patterns/agui-strands-agent/tools/
-cd frontend-copilotkit && pnpm install && pnpm build
-cd infra-terraform && terraform validate && terraform plan
+make bi-verify   # pytest + frontend build + terraform validate
 ```
 
 Every deliberate divergence from upstream is marked with a `# BI:` / `// BI:` comment.
@@ -27,6 +34,10 @@ Every deliberate divergence from upstream is marked with a `# BI:` / `// BI:` co
 | Tenant claim | `patterns/utils/auth.py` | edit (`# BI:`) |
 | Guardrail / throttle / tenant / copilotkit-runtime | `infra-terraform/modules/backend`, `modules/cognito` | edit + new |
 | CopilotKit UI | `frontend-copilotkit/` | new (upstream `frontend/` untouched) |
+| Frontend deploy target + pnpm | `infra-terraform/scripts/deploy-frontend.{sh,py}` | edit (`# BI:`) |
+| Root output for the runtime URL | `infra-terraform/outputs.tf` | edit (`# BI:`) |
+| BI make targets | `Makefile` | append |
+| Solution README | `README.md` (upstream preserved as `README.FAST.md`) | replaced, `merge=ours` |
 
 Unused upstream patterns, `infra-cdk/`, and upstream `frontend/` are kept in-tree
 on purpose: deleting them causes recurring modify/delete conflicts on every
