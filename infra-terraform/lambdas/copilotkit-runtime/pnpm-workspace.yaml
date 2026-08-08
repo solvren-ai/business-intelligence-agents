@@ -1,2 +1,6 @@
+# BI: pnpm refuses to install until every dependency build script is decided.
+# @scarf/scarf's install script is vendor telemetry; the Lambda does not need it.
 allowBuilds:
-  '@scarf/scarf': set this to true or false
+  '@scarf/scarf': false
+  # esbuild's install script fetches its native binary — required to build.
+  esbuild: true

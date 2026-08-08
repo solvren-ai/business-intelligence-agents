@@ -5,18 +5,20 @@
   "type": "commonjs",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "pnpm run typecheck && node build.mjs"
   },
   "dependencies": {
-    "@ag-ui/client": "^0.0.47",
-    "@ag-ui/mcp-apps-middleware": "^0.0.3",
-    "@copilotkit/runtime": "^1.56.0",
+    "@ag-ui/client": "0.0.57",
+    "@ag-ui/mcp-apps-middleware": "0.0.3",
+    "@copilotkit/runtime": "1.66.2",
     "@hono/node-server": "^1.19.13",
     "hono": "^4.12.26",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.32",
+    "esbuild": "^0.28.1",
     "typescript": "^5.9.3"
   }
 }

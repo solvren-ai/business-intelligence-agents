@@ -69,8 +69,12 @@ bi-sync:
 	uv sync --extra agent-agui --extra dev
 
 # Run the BI pipeline unit tests
+# The tests are pure logic, but importing business_analysis constructs the
+# BedrockModel clients, which resolves credentials. Dummy creds keep the gate
+# hermetic and independent of whatever provider the machine has configured.
 test bi-test: bi-sync
-	uv run pytest $(PATTERN_DIR)/tools/ -q
+	AWS_ACCESS_KEY_ID=testing AWS_SECRET_ACCESS_KEY=testing AWS_DEFAULT_REGION=us-east-1 \
+		uv run pytest $(PATTERN_DIR)/tools/ -q
 
 # Build the CopilotKit frontend
 bi-frontend:
