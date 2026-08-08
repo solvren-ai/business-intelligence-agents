@@ -2,6 +2,7 @@ import { useState } from "react"
 import { z } from "zod"
 import { useComponent, useHumanInTheLoop } from "@copilotkit/react-core/v2"
 import { MarkdownReportCard } from "@/components/generative-ui/MarkdownReportCard"
+import { biLog, summarize } from "@/lib/debug"
 
 const ReportPropsSchema = z.object({
   company: z.string().describe("The company the report is about"),
@@ -41,6 +42,7 @@ function ConfirmAnalysisCard({ status, respond, company }: ConfirmAnalysisProps)
         <div className="flex gap-3 justify-center">
           <button
             onClick={() => {
+              biLog("confirm_analysis -> confirmed", { company })
               setChoice("confirmed")
               respond?.(`The user confirmed. Run the business analysis for ${company}.`)
             }}
@@ -50,6 +52,7 @@ function ConfirmAnalysisCard({ status, respond, company }: ConfirmAnalysisProps)
           </button>
           <button
             onClick={() => {
+              biLog("confirm_analysis -> cancelled", { company })
               setChoice("cancelled")
               respond?.("The user cancelled the analysis. Do not run it.")
             }}
@@ -68,26 +71,35 @@ export const useBusinessIntelligence = () => {
     name: "render_tai_report",
     description: "Render a Target Account Intelligence (TAI) report as a formatted card.",
     parameters: ReportPropsSchema,
-    render: ({ company, report_markdown }: ReportProps) => (
-      <MarkdownReportCard
-        title="Target Account Intelligence"
-        subtitle={company}
-        markdown={report_markdown}
-      />
-    ),
+    render: ({ company, report_markdown }: ReportProps) => {
+      biLog("tool render_tai_report", { company, report: summarize(report_markdown) })
+      return (
+        <MarkdownReportCard
+          title="Target Account Intelligence"
+          subtitle={company}
+          markdown={report_markdown}
+        />
+      )
+    },
   })
 
   useComponent({
     name: "render_opportunity_report",
     description: "Render an opportunity/innovation report as a formatted card.",
     parameters: ReportPropsSchema,
-    render: ({ company, report_markdown }: ReportProps) => (
-      <MarkdownReportCard
-        title="Opportunity Report"
-        subtitle={company}
-        markdown={report_markdown}
-      />
-    ),
+    render: ({ company, report_markdown }: ReportProps) => {
+      biLog("tool render_opportunity_report", {
+        company,
+        report: summarize(report_markdown),
+      })
+      return (
+        <MarkdownReportCard
+          title="Opportunity Report"
+          subtitle={company}
+          markdown={report_markdown}
+        />
+      )
+    },
   })
 
   useHumanInTheLoop({
@@ -97,8 +109,18 @@ export const useBusinessIntelligence = () => {
     parameters: z.object({
       company: z.string().describe("The company to analyze"),
     }),
-    render: ({ respond, status, args }) => (
-      <ConfirmAnalysisCard status={status} respond={respond} company={args.company} />
-    ),
+    render: ({ respond, status, args }) => {
+      // The most useful single line in the whole flow: proves the agent reached
+      // the gate, and shows whether the buttons are actually clickable — they
+      // only render while status is "executing".
+      biLog("tool confirm_analysis", {
+        company: args.company,
+        status,
+        canRespond: typeof respond === "function",
+      })
+      return (
+        <ConfirmAnalysisCard status={status} respond={respond} company={args.company} />
+      )
+    },
   })
 }

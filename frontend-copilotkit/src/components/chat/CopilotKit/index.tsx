@@ -9,6 +9,7 @@ import { loadAwsConfig, type AwsExportsConfig } from "@/lib/runtime-config"
 import { useExampleSuggestions } from "@/hooks/useExampleSuggestions"
 import { useCopilotExamples } from "@/hooks/useCopilotExamples"
 import { useBusinessIntelligence } from "@/hooks/useBusinessIntelligence"
+import { biLog, biError, describeToken } from "@/lib/debug"
 import { ThemeProvider } from "@/hooks/useTheme"
 import { TodoCanvas } from "@/components/canvas/TodoCanvas"
 import { ModeToggle } from "@/components/ui/mode-toggle"
@@ -111,6 +112,20 @@ export default function CopilotChatInterface() {
   }
 
   const accessToken = auth.user?.access_token ?? auth.user?.id_token
+
+  // BI: the last three outages all lived in this handoff — a missing runtime
+  // URL, a rejected token, or a CORS mismatch between these two values. One
+  // line here identifies which, without exposing the token.
+  biLog("runtime connection", {
+    runtimeUrl: config.copilotKitRuntimeUrl || "(EMPTY — check aws-exports.json)",
+    pageOrigin: window.location.origin,
+    agentRuntimeArn: config.agentRuntimeArn,
+    tokenSource: auth.user?.access_token ? "access_token" : auth.user?.id_token ? "id_token" : "none",
+    token: describeToken(accessToken),
+  })
+  if (!config.copilotKitRuntimeUrl) {
+    biError("copilotKitRuntimeUrl is empty — the frontend was deployed without it")
+  }
 
   return (
     <ThemeProvider>
