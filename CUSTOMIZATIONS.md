@@ -38,10 +38,20 @@ Every deliberate divergence from upstream is marked with a `# BI:` / `// BI:` co
 | Root output for the runtime URL | `infra-terraform/outputs.tf` | edit (`# BI:`) |
 | BI make targets | `Makefile` | append |
 | Solution README | `README.md` (upstream preserved as `README.FAST.md`) | replaced, `merge=ours` |
+| Feedback API removed | `infra-terraform/modules/backend/feedback.tf` (deleted), plus its references in `modules/backend/{outputs,ssm,locals}.tf`, `infra-terraform/outputs.tf`, `scripts/deploy-frontend.{sh,py}` | delete |
 
 Unused upstream patterns, `infra-cdk/`, and upstream `frontend/` are kept in-tree
 on purpose: deleting them causes recurring modify/delete conflicts on every
 upstream merge. They deploy nothing.
+
+The feedback API is the one upstream feature deleted rather than left in place,
+because unlike those it *does* deploy: a Cognito-authorized REST API, a Lambda,
+and a DynamoDB table that `frontend-copilotkit` never calls (the consumer,
+`frontend/src/services/feedbackService.ts`, lives in the undeployed upstream UI).
+It also forced an account-wide API Gateway CloudWatch role to be set just to
+satisfy its access logging. Expect a modify/delete conflict on `feedback.tf` if
+upstream touches it — resolve with `git rm`. To restore the feature, revert this
+divergence and add a feedback call site to `frontend-copilotkit`.
 
 ## Tooling rules
 
