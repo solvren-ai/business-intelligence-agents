@@ -13,12 +13,15 @@ locals {
   bi_copilotkit_src_hash = sha256(join("", [
     for f in sort(setunion(
       fileset(local.bi_copilotkit_dir, "src/**"),
-      ["package.json", "tsconfig.json"],
+      ["package.json", "tsconfig.json", "pnpm-lock.yaml", "build.mjs"],
     )) : filesha256("${local.bi_copilotkit_dir}/${f}")
   ]))
 }
 
-# Build with pnpm (node-linker=hoisted → real files, no symlinks in the zip).
+# esbuild bundles src + deps into a single dist/index.js, so node_modules never
+# ships. @copilotkit/runtime pulls in LangChain/Azure/Slack/AI-SDK as optional
+# integrations: 371MB installed, past Lambda's 250MB unzipped limit. Bundled and
+# tree-shaken it is ~5MB.
 resource "terraform_data" "bi_copilotkit_build" {
   triggers_replace = [local.bi_copilotkit_src_hash]
 
@@ -27,12 +30,10 @@ resource "terraform_data" "bi_copilotkit_build" {
     command     = <<-EOT
       set -e
       rm -rf node_modules dist build
-      pnpm install --config.node-linker=hoisted
+      pnpm install --frozen-lockfile --config.node-linker=hoisted
       pnpm run build
-      rm -rf node_modules
-      pnpm install --prod --config.node-linker=hoisted
       mkdir -p build
-      cp -R dist node_modules package.json build/
+      cp -R dist build/
     EOT
   }
 }
@@ -83,14 +84,27 @@ resource "aws_lambda_function" "bi_copilotkit" {
   timeout          = 30
   memory_size      = 1024
 
-  # ponytail: global backstop; move to API GW throttling when the provider
-  # supports response streaming there.
-  reserved_concurrent_executions = 10
+  # No reserved concurrency: this account's Lambda limit is the new-account
+  # default of 10, so any reservation drops unreserved capacity below the
+  # required minimum of 10 and PutFunctionConcurrency rejects it. That same
+  # cap of 10 is currently the de-facto global backstop; the real guard is the
+  # per-user rate limit (20 req/min by JWT sub) inside the Lambda. Once the
+  # account limit is raised, restore:
+  #   reserved_concurrent_executions = 10
 
   environment {
     variables = {
       AGENTCORE_AG_UI_URL   = local.bi_agui_url
       COPILOTKIT_AGENT_NAME = var.backend_pattern
+      # The Function URL is authorization_type = NONE, so the Lambda verifies
+      # the Cognito JWT itself. Without these it refuses to start.
+      COGNITO_USER_POOL_ID = var.user_pool_id
+      COGNITO_CLIENT_ID    = var.web_client_id
+      # The single source of CORS truth — see the Function URL below.
+      FRONTEND_ORIGIN = var.frontend_url
+      # CopilotKit phones home anonymously by default; no outbound telemetry
+      # from our runtime.
+      COPILOTKIT_TELEMETRY_DISABLED = "true"
     }
   }
 
@@ -102,11 +116,12 @@ resource "aws_lambda_function_url" "bi_copilotkit" {
   authorization_type = "NONE"
   invoke_mode        = "RESPONSE_STREAM"
 
-  cors {
-    allow_origins = ["*"]
-    allow_methods = ["GET", "POST"]
-    allow_headers = ["content-type", "authorization"]
-  }
+  # No cors block here on purpose. CopilotKit's endpoint always emits
+  # Access-Control-Allow-Origin and cannot be configured off, so declaring CORS
+  # here too makes the browser see two values and reject every authenticated
+  # response. The app owns CORS and pins the origin via FRONTEND_ORIGIN below.
+  # (Browser-side restriction only either way — curl ignores CORS; the real
+  # control is the JWT verification inside the Lambda.)
 }
 
 resource "aws_ssm_parameter" "bi_copilotkit_url" {

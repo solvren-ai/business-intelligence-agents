@@ -11,12 +11,12 @@ import {
 } from "@copilotkit/runtime/v2";
 import { concatMap, of } from "rxjs";
 import { randomUUID } from "node:crypto";
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
+import { jwk } from "hono/jwk";
 
 // --- Per-user rate limiting -------------------------------------------------
-// Keyed by the JWT sub claim (decoded WITHOUT verification — AgentCore Runtime
-// is the auth boundary and rejects invalid tokens downstream; this limiter is
-// a cost control, not an auth control), falling back to source IP.
+// Keyed by the sub claim of the *verified* JWT (see cognitoAuth), falling back
+// to source IP only when auth is disabled for local dev.
 // ponytail: in-memory, per-Lambda-instance window; the API Gateway stage
 // throttle is the global backstop — move to DynamoDB if a strict global
 // per-user limit is ever needed.
@@ -46,32 +46,49 @@ export function allowRequest(key: string, now: number = Date.now()): boolean {
 }
 
 export function rateLimitKey(
-  authHeader: string | undefined,
+  verifiedSub: string | undefined,
   sourceIp: string,
 ): string {
-  if (authHeader) {
-    const token = authHeader.replace(/^Bearer\s+/i, "");
-    const parts = token.split(".");
-    if (parts.length === 3) {
-      try {
-        const payload = JSON.parse(
-          Buffer.from(parts[1], "base64url").toString("utf-8"),
-        );
-        if (typeof payload.sub === "string" && payload.sub) {
-          return `sub:${payload.sub}`;
-        }
-      } catch {
-        // fall through to IP
-      }
-    }
-  }
-  return `ip:${sourceIp}`;
+  return verifiedSub ? `sub:${verifiedSub}` : `ip:${sourceIp}`;
 }
 
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} environment variable is required`);
   return value;
+}
+
+// --- Cognito JWT verification ----------------------------------------------
+// A Lambda Function URL cannot take a Cognito authorizer, so it is deployed as
+// authorization_type = NONE and this middleware IS the auth boundary for a
+// publicly reachable endpoint. It verifies the RS256 signature against the user
+// pool's JWKS and pins the issuer, then checks the token belongs to our app
+// client. Accepts either token the frontend may send: Cognito access tokens
+// carry the client id in `client_id`, id tokens carry it in `aud`.
+export function cognitoAuth(): MiddlewareHandler[] {
+  const userPoolId = requireEnv("COGNITO_USER_POOL_ID");
+  const clientId = requireEnv("COGNITO_CLIENT_ID");
+  // Pool ids are always "<region>_<suffix>".
+  const region = userPoolId.split("_")[0];
+  const issuer = `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`;
+
+  const verifySignature = jwk({
+    jwks_uri: `${issuer}/.well-known/jwks.json`,
+    alg: ["RS256"],
+    verification: { iss: issuer },
+  });
+
+  const checkClaims: MiddlewareHandler = async (c, next) => {
+    const payload = c.get("jwtPayload") as Record<string, unknown> | undefined;
+    const tokenUse = payload?.token_use;
+    const audience = tokenUse === "access" ? payload?.client_id : payload?.aud;
+    if ((tokenUse !== "access" && tokenUse !== "id") || audience !== clientId) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+    await next();
+  };
+
+  return [verifySignature, checkClaims];
 }
 
 export function buildAgents(): Record<string, HttpAgent> {
@@ -202,13 +219,51 @@ export function buildApp() {
     runner: new AgentCoreRunner(),
   });
 
-  const endpoint = createCopilotEndpoint({ runtime, basePath: "/copilotkit" });
+  // CORS has exactly one owner: this endpoint. createCopilotEndpoint always
+  // emits Access-Control-Allow-Origin and cannot be told not to — internally it
+  // does `cors: corsConfig ? toFetchCorsConfig(corsConfig) : true`, so a falsy
+  // value turns the permissive default *on*. If the Function URL also declares
+  // CORS, the browser sees two values ("contains multiple values '*, https://…'")
+  // and rejects the response, so the Function URL declares none.
+  // Pinning the origin here is what replaces that.
+  const endpoint = createCopilotEndpoint({
+    runtime,
+    basePath: "/copilotkit",
+    cors: { origin: requireEnv("FRONTEND_ORIGIN") },
+  });
 
-  // Wrap the endpoint so the rate limiter runs before every route.
-  const app = new Hono();
+  // Verify the caller first, then rate limit, then serve.
+  const app = new Hono<{
+    Variables: { jwtPayload?: Record<string, unknown> };
+  }>();
+
+  // CORS preflight carries no Authorization header by design, so it has to reach
+  // the endpoint's CORS handler instead of being rejected by auth. Safe: an
+  // OPTIONS request returns headers only, never data or agent behaviour.
+  const skipPreflight =
+    (middleware: MiddlewareHandler): MiddlewareHandler =>
+    async (c, next) =>
+      c.req.method === "OPTIONS" ? next() : middleware(c, next);
+
+  // Fails closed: without the Cognito env vars the Lambda refuses to start,
+  // rather than silently serving an unauthenticated public endpoint.
+  if (process.env.COPILOTKIT_DEV_NO_AUTH === "true") {
+    console.warn(
+      "[SECURITY] JWT verification disabled via COPILOTKIT_DEV_NO_AUTH — local development only, never deploy this way",
+    );
+  } else {
+    for (const middleware of cognitoAuth())
+      app.use("*", skipPreflight(middleware));
+  }
+
   app.use("*", async (c, next) => {
+    // Preflight is unauthenticated and returns no data — don't spend a user's
+    // request budget on it.
+    if (c.req.method === "OPTIONS") return next();
+    const payload = c.get("jwtPayload") as Record<string, unknown> | undefined;
+    const sub = typeof payload?.sub === "string" ? payload.sub : undefined;
     const key = rateLimitKey(
-      c.req.header("authorization") ?? c.req.header("Authorization"),
+      sub,
       c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown",
     );
     if (!allowRequest(key)) {
