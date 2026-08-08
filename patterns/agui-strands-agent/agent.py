@@ -94,13 +94,22 @@ def _make_session_manager_provider(actor_id: str):
 # BI: CopilotKit generative-UI configuration ---------------------------------
 
 
-def _state_context_builder(state: dict) -> str:
-    """Inject current todos into the system prompt so the agent always knows
-    the latest todo state without needing a separate get_todos tool."""
-    todos = state.get("todos", [])
-    if todos:
-        return f"\nCurrent todos:\n{json.dumps(todos, indent=2)}"
-    return ""
+def _state_context_builder(run_input: RunAgentInput, user_message: str) -> str:
+    """Append the current todos to the outgoing user message so the agent always
+    sees the latest todo state without needing a separate get_todos tool.
+
+    ag_ui_strands declares this as Callable[[RunAgentInput, str], str] and uses
+    the return value *as* the message, so it must return the whole message, not
+    just the added context. The previous version took one argument and returned
+    only the todo fragment: it raised TypeError on every turn (swallowed by the
+    adapter, so todos silently never reached the agent) and would have replaced
+    the user's message had the signature matched.
+    """
+    state = run_input.state if isinstance(run_input.state, dict) else {}
+    todos = state.get("todos") or []
+    if not todos:
+        return user_message
+    return f"{user_message}\n\nCurrent todos:\n{json.dumps(todos, indent=2)}"
 
 
 async def _todos_state_from_args(ctx: ToolCallContext) -> dict:
