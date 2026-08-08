@@ -2,8 +2,8 @@
 # requests from the frontend into AG-UI calls against the AgentCore Runtime.
 # Exposed via a Lambda Function URL with RESPONSE_STREAM (the terraform AWS
 # provider does not support API Gateway response streaming yet).
-# Per-user rate limiting (20 req/min by JWT sub) is enforced inside the Lambda;
-# reserved concurrency is the global cost backstop.
+# Per-user rate limiting (20 req/min by verified JWT sub) is enforced inside the
+# Lambda. There is no global backstop — see the concurrency note below.
 
 locals {
   bi_copilotkit_dir = "${local.project_root}/infra-terraform/lambdas/copilotkit-runtime"
@@ -81,8 +81,13 @@ resource "aws_lambda_function" "bi_copilotkit" {
   handler          = "dist/index.handler"
   filename         = data.archive_file.bi_copilotkit.output_path
   source_code_hash = data.archive_file.bi_copilotkit.output_base64sha256
-  timeout          = 30
-  memory_size      = 1024
+  # 15 minutes, the Lambda maximum. run_business_analysis is a four-model
+  # pipeline that takes minutes end to end — measured at 2m32s for one company
+  # — and the bridge holds the streaming response open for its whole duration.
+  # At the old 30s default the analysis completed server-side and the browser
+  # got nothing, because the Lambda died long before the agent finished.
+  timeout     = 900
+  memory_size = 1024
 
   # No reserved concurrency: this account's Lambda limit is the new-account
   # default of 10, so any reservation drops unreserved capacity below the
