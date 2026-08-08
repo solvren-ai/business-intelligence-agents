@@ -81,11 +81,9 @@ resource "aws_lambda_function" "bi_copilotkit" {
   handler          = "dist/index.handler"
   filename         = data.archive_file.bi_copilotkit.output_path
   source_code_hash = data.archive_file.bi_copilotkit.output_base64sha256
-  # 15 minutes, the Lambda maximum. run_business_analysis is a four-model
-  # pipeline that takes minutes end to end — measured at 2m32s for one company
-  # — and the bridge holds the streaming response open for its whole duration.
-  # At the old 30s default the analysis completed server-side and the browser
-  # got nothing, because the Lambda died long before the agent finished.
+  # run_business_analysis takes minutes (measured 2m32s) and the bridge holds
+  # the stream open throughout. At the old 30s the analysis completed and the
+  # browser got nothing. 900s is the Lambda maximum.
   timeout     = 900
   memory_size = 1024
 

@@ -20,26 +20,17 @@ function enabled(): boolean {
   }
 }
 
-function stamp(): string {
-  return new Date().toISOString().slice(11, 23)
-}
-
 export function biLog(event: string, detail?: unknown): void {
   if (!enabled()) return
-  if (detail === undefined) console.log(`%c[BI ${stamp()}] ${event}`, "color:#4285f4")
-  else console.log(`%c[BI ${stamp()}] ${event}`, "color:#4285f4", detail)
-}
-
-export function biError(event: string, detail?: unknown): void {
-  // Errors log regardless of the flag — if something broke you want to see it.
-  console.error(`%c[BI ${stamp()}] ${event}`, "color:#ea4335", detail ?? "")
+  const line = `%c[BI ${new Date().toISOString().slice(11, 23)}] ${event}`
+  console.log(line, "color:#4285f4", ...(detail === undefined ? [] : [detail]))
 }
 
 /** Describe a JWT without exposing it: expiry, subject, and how long is left. */
 export function describeToken(token: string | undefined): Record<string, unknown> {
+  const parts = token?.split(".")
   if (!token) return { present: false }
-  const parts = token.split(".")
-  if (parts.length !== 3) return { present: true, malformed: true }
+  if (parts?.length !== 3) return { present: true, unreadable: true }
   try {
     const claims = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")))
     const secondsLeft =
@@ -54,13 +45,12 @@ export function describeToken(token: string | undefined): Record<string, unknown
       expired: secondsLeft !== null && secondsLeft <= 0,
     }
   } catch {
-    return { present: true, undecodable: true }
+    return { present: true, unreadable: true }
   }
 }
 
 /** Reports are large — log their shape, not their content. */
-export function summarize(markdown: unknown): Record<string, unknown> {
-  if (typeof markdown !== "string") return { type: typeof markdown }
+export function summarize(markdown: string): Record<string, unknown> {
   return {
     chars: markdown.length,
     lines: markdown.split("\n").length,

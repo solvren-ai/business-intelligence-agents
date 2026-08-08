@@ -9,7 +9,7 @@ import { loadAwsConfig, type AwsExportsConfig } from "@/lib/runtime-config"
 import { useExampleSuggestions } from "@/hooks/useExampleSuggestions"
 import { useCopilotExamples } from "@/hooks/useCopilotExamples"
 import { useBusinessIntelligence } from "@/hooks/useBusinessIntelligence"
-import { biLog, biError, describeToken } from "@/lib/debug"
+import { biLog, describeToken } from "@/lib/debug"
 import { ThemeProvider } from "@/hooks/useTheme"
 import { TodoCanvas } from "@/components/canvas/TodoCanvas"
 import { ModeToggle } from "@/components/ui/mode-toggle"
@@ -124,7 +124,7 @@ export default function CopilotChatInterface() {
     token: describeToken(accessToken),
   })
   if (!config.copilotKitRuntimeUrl) {
-    biError("copilotKitRuntimeUrl is empty — the frontend was deployed without it")
+    console.error("[BI] copilotKitRuntimeUrl is empty — frontend deployed without it")
   }
 
   return (
