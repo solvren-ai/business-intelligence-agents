@@ -58,11 +58,11 @@ MEMORY_ID = os.environ.get("MEMORY_ID")
 # same guardrail as the pipeline models. max_tokens is explicit because the
 # agent re-emits whole reports as render_*_report tool arguments — on Bedrock's
 # default output cap those calls truncate mid-report.
-# Only claude-sonnet-4-6 and claude-haiku-4-5 are subscribed in AWS Marketplace;
-# every other profile returns AccessDeniedException asking for
-# aws-marketplace:Subscribe. Subscribe first before changing this.
+# Configurable per install: which Anthropic models an account can invoke depends
+# on its AWS Marketplace subscriptions. An unsubscribed model returns
+# AccessDeniedException asking for aws-marketplace:Subscribe.
 MODEL = BedrockModel(
-    model_id="us.anthropic.claude-sonnet-4-6",
+    model_id=os.environ.get("BI_CHAT_MODEL_ID", "us.anthropic.claude-sonnet-4-6"),
     temperature=0.1,
     max_tokens=16000,
     **GUARDRAILS,

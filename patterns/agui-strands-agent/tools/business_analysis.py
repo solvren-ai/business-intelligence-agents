@@ -156,10 +156,21 @@ def _validate_agent_output(output: str, agent_name: str, max_length: int = 20000
 
 
 # --- Models (Bedrock Guardrails applied to all models) ---
+# Model ids are configurable because which Anthropic models an account can
+# invoke depends on its AWS Marketplace subscriptions — the defaults are what
+# this deployment subscribes to, not a universal truth. Override per install
+# via terraform rather than editing code.
+RESEARCH_MODEL_ID = os.environ.get(
+    "BI_RESEARCH_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+)
+SYNTHESIS_MODEL_ID = os.environ.get(
+    "BI_SYNTHESIS_MODEL_ID", "us.anthropic.claude-sonnet-4-6"
+)
+
 GUARDRAILS = guardrail_config()
-RESEARCH_MODEL = BedrockModel(model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0", temperature=0.2, **GUARDRAILS)
-SYNTHESIS_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.3, **GUARDRAILS)
-CREATIVE_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.7, **GUARDRAILS)
+RESEARCH_MODEL = BedrockModel(model_id=RESEARCH_MODEL_ID, temperature=0.2, **GUARDRAILS)
+SYNTHESIS_MODEL = BedrockModel(model_id=SYNTHESIS_MODEL_ID, temperature=0.3, **GUARDRAILS)
+CREATIVE_MODEL = BedrockModel(model_id=SYNTHESIS_MODEL_ID, temperature=0.7, **GUARDRAILS)
 
 
 # --- Agent 1: Financial Research ---

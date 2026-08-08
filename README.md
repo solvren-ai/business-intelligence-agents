@@ -190,10 +190,35 @@ Prerequisites: AWS credentials, Terraform, Docker, `uv`, `pnpm`, `jq`.
 
 ```bash
 cd infra-terraform
+python scripts/preflight.py                    # check the account first — see below
 cp terraform.tfvars.example terraform.tfvars   # set stack_name_base, admin_user_email
 terraform init
 terraform apply                                # infra + image build + agent runtime
 python scripts/deploy-frontend.py              # builds frontend-copilotkit, deploys to Amplify
+```
+
+**Run `scripts/preflight.py` before anything else in a new account.** It checks
+required tooling, credentials, Bedrock model access, and service limits, and
+names the fix for each failure. Every check corresponds to something that has
+actually blocked a deployment; the account-level gates below are invisible until
+you hit them mid-`apply`.
+
+### Choosing models
+
+Which Anthropic models an account can invoke depends on its **AWS Marketplace
+subscriptions** — this is per-account, not universal. An unsubscribed model
+fails at the first request with `AccessDeniedException` asking for
+`aws-marketplace:Subscribe`, and a *newly* enabled account additionally has to
+submit the Anthropic use-case form (Bedrock console → Model catalog → open a
+model in the Playground → send a message → complete the form; ~15 min).
+
+Preflight reports which of the required models are reachable. Point the agent at
+whatever the account has, in `terraform.tfvars` — no code change:
+
+```hcl
+bi_chat_model_id      = "us.anthropic.claude-sonnet-4-6"
+bi_research_model_id  = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+bi_synthesis_model_id = "us.anthropic.claude-sonnet-4-6"
 ```
 
 Set `admin_user_email` in `terraform.tfvars` to have Cognito email you credentials;

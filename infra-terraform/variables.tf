@@ -90,3 +90,22 @@ variable "backend_vpc_security_group_ids" {
   default     = []
 }
 
+
+# BI: see modules/backend/variables.tf — model availability is per-account.
+variable "bi_chat_model_id" {
+  description = "Bedrock model id for the top-level chat agent."
+  type        = string
+  default     = "us.anthropic.claude-sonnet-4-6"
+}
+
+variable "bi_research_model_id" {
+  description = "Bedrock model id for the research sub-agents."
+  type        = string
+  default     = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+}
+
+variable "bi_synthesis_model_id" {
+  description = "Bedrock model id for the analyst and innovator."
+  type        = string
+  default     = "us.anthropic.claude-sonnet-4-6"
+}

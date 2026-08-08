@@ -488,6 +488,11 @@ resource "aws_bedrockagentcore_agent_runtime" "main" {
       # BI: guardrail applied by tools/business_analysis.py on every model call
       BEDROCK_GUARDRAIL_ID      = aws_bedrock_guardrail.bi_agent.guardrail_id
       BEDROCK_GUARDRAIL_VERSION = aws_bedrock_guardrail_version.bi_agent.version
+      # BI: which Anthropic models an account can invoke depends on its AWS
+      # Marketplace subscriptions, so these are per-install settings.
+      BI_CHAT_MODEL_ID      = var.bi_chat_model_id
+      BI_RESEARCH_MODEL_ID  = var.bi_research_model_id
+      BI_SYNTHESIS_MODEL_ID = var.bi_synthesis_model_id
     },
     # claude-agent-sdk patterns require CLAUDE_CODE_USE_BEDROCK=1
     local.is_claude_agent_sdk ? { CLAUDE_CODE_USE_BEDROCK = "1" } : {}

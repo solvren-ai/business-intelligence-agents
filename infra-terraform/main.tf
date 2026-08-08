@@ -93,5 +93,10 @@ module "backend" {
   # Optional overrides
   log_retention_days = local.log_retention_days
 
+  # BI: model ids vary per account (Marketplace subscriptions)
+  bi_chat_model_id      = var.bi_chat_model_id
+  bi_research_model_id  = var.bi_research_model_id
+  bi_synthesis_model_id = var.bi_synthesis_model_id
+
   depends_on = [module.cognito, module.amplify_hosting]
 }
