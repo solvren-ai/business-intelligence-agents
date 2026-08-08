@@ -58,8 +58,15 @@ MEMORY_ID = os.environ.get("MEMORY_ID")
 # same guardrail as the pipeline models. max_tokens is explicit because the
 # agent re-emits whole reports as render_*_report tool arguments — on Bedrock's
 # default output cap those calls truncate mid-report.
+#
+# Model choice is constrained by what the account has subscribed to in AWS
+# Marketplace. The dated profiles (…-20250929-v1:0) and the newest ones
+# (sonnet-5, opus-5, opus-4-8) all return AccessDeniedException asking for
+# aws-marketplace:Subscribe; claude-sonnet-4-6 and claude-haiku-4-5 are
+# subscribed and are what the pipeline already uses. To move to Opus, subscribe
+# in Marketplace first, then change this.
 MODEL = BedrockModel(
-    model_id="us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+    model_id="us.anthropic.claude-sonnet-4-6",
     temperature=0.1,
     max_tokens=16000,
     **GUARDRAILS,
