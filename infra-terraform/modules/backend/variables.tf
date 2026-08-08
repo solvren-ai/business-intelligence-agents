@@ -100,15 +100,4 @@ variable "log_retention_days" {
   default     = 7
 }
 
-variable "throttling_rate_limit" {
-  description = "API Gateway throttling rate limit."
-  type        = number
-  default     = 100
-}
-
-variable "throttling_burst_limit" {
-  description = "API Gateway throttling burst limit."
-  type        = number
-  default     = 200
-}
 

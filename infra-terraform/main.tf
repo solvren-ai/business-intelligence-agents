@@ -91,9 +91,7 @@ module "backend" {
   frontend_url = module.amplify_hosting.app_url
 
   # Optional overrides
-  log_retention_days     = local.log_retention_days
-  throttling_rate_limit  = local.api_throttling_rate_limit
-  throttling_burst_limit = local.api_throttling_burst_limit
+  log_retention_days = local.log_retention_days
 
   depends_on = [module.cognito, module.amplify_hosting]
 }

@@ -34,8 +34,5 @@ locals {
   staging_bucket_expiry_days = 30
   access_logs_expiry_days    = 90
 
-  # API Gateway settings
-  api_throttling_rate_limit  = 100
-  api_throttling_burst_limit = 200
 
 }

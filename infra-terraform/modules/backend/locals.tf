@@ -63,10 +63,7 @@ locals {
   # Log retention in days
   log_retention_days = var.log_retention_days
 
-  # API Gateway settings
-  api_throttling_rate_limit  = var.throttling_rate_limit
-  api_throttling_burst_limit = var.throttling_burst_limit
-  api_cache_ttl_seconds      = 300
+  api_cache_ttl_seconds = 300
 
   # Memory event expiry (hardcoded in CDK backend-stack.ts)
   memory_event_expiry_days = 30

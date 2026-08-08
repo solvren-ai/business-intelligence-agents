@@ -178,10 +178,9 @@ Two more deliberate properties worth knowing:
   reservation once the account limit is raised. Until then that account-wide cap of
   10 is the de-facto ceiling.
 
-> The `throttling_rate_limit` / `throttling_burst_limit` variables in
-> `modules/backend` are inherited from upstream and currently feed nothing — they
-> configured the feedback API, which this fork removed. They are not the backstop
-> described above.
+> Upstream's `throttling_rate_limit` / `throttling_burst_limit` variables were
+> removed along with the feedback API they configured — they fed nothing here and
+> read misleadingly like the backstop described above.
 
 ---
 

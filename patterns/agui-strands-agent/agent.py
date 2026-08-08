@@ -34,8 +34,9 @@ logger = logging.getLogger(__name__)
 
 app = BedrockAgentCoreApp()
 
-# BI: fallback identity keys for local dev when JWT extraction fails
-ACTOR_ID_KEYS = ("actor_id", "actorId", "user_id", "userId", "sub")
+# BI: fallback identity key for local dev when JWT extraction fails.
+# Only reachable behind AGENT_DEV_TRUST_FORWARDED_ACTOR — one key is enough.
+ACTOR_ID_KEY = "actor_id"
 
 # BI: business-intelligence domain prompt
 SYSTEM_PROMPT = """You are a helpful assistant with access to tools via the Gateway and built-in data tools.
@@ -208,9 +209,7 @@ async def invocations(payload: dict, context: RequestContext):
             if isinstance(input_data.forwarded_props, dict)
             else {}
         )
-        actor_id = next(
-            (forwarded[k] for k in ACTOR_ID_KEYS if forwarded.get(k)), None
-        )
+        actor_id = forwarded.get(ACTOR_ID_KEY)
         if not actor_id:
             raise ValueError(
                 "Missing actor identity. Provide forwardedProps.actor_id/user_id "

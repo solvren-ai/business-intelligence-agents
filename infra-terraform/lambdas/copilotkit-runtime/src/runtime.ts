@@ -45,13 +45,6 @@ export function allowRequest(key: string, now: number = Date.now()): boolean {
   return true;
 }
 
-export function rateLimitKey(
-  verifiedSub: string | undefined,
-  sourceIp: string,
-): string {
-  return verifiedSub ? `sub:${verifiedSub}` : `ip:${sourceIp}`;
-}
-
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} environment variable is required`);
@@ -262,10 +255,10 @@ export function buildApp() {
     if (c.req.method === "OPTIONS") return next();
     const payload = c.get("jwtPayload") as Record<string, unknown> | undefined;
     const sub = typeof payload?.sub === "string" ? payload.sub : undefined;
-    const key = rateLimitKey(
-      sub,
-      c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown",
-    );
+    const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    // sub is always set in deployed config — auth runs first and fails closed.
+    // The ip branch only applies under COPILOTKIT_DEV_NO_AUTH.
+    const key = sub ? `sub:${sub}` : `ip:${ip}`;
     if (!allowRequest(key)) {
       return c.json(
         { error: "Rate limit exceeded. Please wait and retry." },
