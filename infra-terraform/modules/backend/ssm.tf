@@ -51,14 +51,6 @@ resource "aws_ssm_parameter" "cognito_provider" {
 
 }
 
-resource "aws_ssm_parameter" "feedback_api_url" {
-  name        = "${local.ssm_parameter_prefix}/feedback-api-url"
-  description = "Feedback API Gateway URL"
-  type        = "String"
-  value       = "${aws_api_gateway_stage.prod.invoke_url}/feedback"
-
-}
-
 resource "aws_ssm_parameter" "gateway_url" {
   name        = "${local.ssm_parameter_prefix}/gateway_url"
   description = "AgentCore Gateway URL"

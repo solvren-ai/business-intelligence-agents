@@ -144,7 +144,6 @@ COGNITO_CLIENT_ID=$(terraform output -raw cognito_web_client_id 2>/dev/null)
 COGNITO_USER_POOL_ID=$(terraform output -raw cognito_user_pool_id 2>/dev/null)
 AMPLIFY_URL=$(terraform output -raw amplify_app_url 2>/dev/null)
 RUNTIME_ARN=$(terraform output -raw runtime_arn 2>/dev/null)
-FEEDBACK_API_URL=$(terraform output -raw feedback_api_url 2>/dev/null)
 # BI: CopilotKit runtime bridge URL consumed by frontend-copilotkit
 COPILOTKIT_RUNTIME_URL=$(terraform output -raw copilotkit_runtime_url 2>/dev/null)
 AWS_REGION=$(terraform output -json deployment_summary 2>/dev/null | jq -r '.region')
@@ -195,7 +194,6 @@ AWS_EXPORTS=$(cat <<EOF
   "automaticSilentRenew": true,
   "agentRuntimeArn": "${RUNTIME_ARN}",
   "awsRegion": "${AWS_REGION}",
-  "feedbackApiUrl": "${FEEDBACK_API_URL}",
   "copilotKitRuntimeUrl": "${COPILOTKIT_RUNTIME_URL}",
   "agentPattern": "${PATTERN}"
 }

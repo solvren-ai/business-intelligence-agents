@@ -58,14 +58,7 @@ output "runtime_role_arn" {
   value       = aws_iam_role.runtime.arn
 }
 
-# =============================================================================
-# Feedback API Outputs
-# =============================================================================
-
-output "feedback_api_url" {
-  description = "Feedback API endpoint URL"
-  value       = "${aws_api_gateway_stage.prod.invoke_url}/feedback"
-}
+# BI: the upstream feedback API is removed — frontend-copilotkit never calls it.
 
 # =============================================================================
 # Machine Client Outputs

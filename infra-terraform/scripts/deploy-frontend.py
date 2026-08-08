@@ -319,7 +319,6 @@ def generate_aws_exports(
         "cognito_user_pool_id": "user_pool_id",
         "amplify_app_url": "app_url",
         "runtime_arn": "runtime_arn",
-        "feedback_api_url": "feedback_api_url",
     }
 
     missing = [k for k in required_mappings.keys() if k not in outputs]
@@ -343,7 +342,6 @@ def generate_aws_exports(
         "automaticSilentRenew": True,
         "agentRuntimeArn": outputs["runtime_arn"],
         "awsRegion": region,
-        "feedbackApiUrl": outputs["feedback_api_url"],
         # BI: CopilotKit runtime bridge URL consumed by frontend-copilotkit
         "copilotKitRuntimeUrl": outputs.get("copilotkit_runtime_url", ""),
         "agentPattern": pattern,

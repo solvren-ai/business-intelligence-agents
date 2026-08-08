@@ -101,14 +101,7 @@ output "runtime_role_arn" {
   value       = module.backend.runtime_role_arn
 }
 
-# =============================================================================
-# Feedback API Outputs
-# =============================================================================
-
-output "feedback_api_url" {
-  description = "Feedback API Gateway URL"
-  value       = module.backend.feedback_api_url
-}
+# BI: the upstream feedback API is removed — frontend-copilotkit never calls it.
 
 # =============================================================================
 # SSM Parameter Paths (for reference)
@@ -132,7 +125,6 @@ output "deployment_summary" {
     deployment_type = var.backend_deployment_type
     frontend_url    = module.amplify_hosting.app_url
     gateway_url     = module.backend.gateway_url
-    api_url         = module.backend.feedback_api_url
   }
 }
 
