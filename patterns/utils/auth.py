@@ -115,9 +115,14 @@ def get_secret(secret_name: str) -> str:
         raise ValueError(f"Invalid secret parameter: {secret_name}")
     except secrets_client.exceptions.InvalidRequestException:
         raise ValueError(f"Invalid request for secret: {secret_name}")
-    except secrets_client.exceptions.DecryptionFailureException:
+    # BI: these two are DecryptionFailure / InternalServiceError in botocore —
+    # the "...Exception" spellings don't exist. Python evaluates every except
+    # clause in order when something is raised, so the bad attribute lookup
+    # turned any other error (an AccessDeniedException, say) into a confusing
+    # AttributeError and hid the real cause.
+    except secrets_client.exceptions.DecryptionFailure:
         raise RuntimeError(f"Failed to decrypt secret: {secret_name}")
-    except secrets_client.exceptions.InternalServiceErrorException:
+    except secrets_client.exceptions.InternalServiceError:
         raise RuntimeError(
             f"AWS Secrets Manager service error for secret: {secret_name}"
         )

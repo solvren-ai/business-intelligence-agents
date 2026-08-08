@@ -22,8 +22,12 @@ GUARDRAIL_ID = os.environ.get("BEDROCK_GUARDRAIL_ID", "")
 GUARDRAIL_VERSION = os.environ.get("BEDROCK_GUARDRAIL_VERSION", "")
 
 
-def _guardrail_config() -> dict:
-    """Return guardrail kwargs for BedrockModel if configured via environment."""
+def guardrail_config() -> dict:
+    """Return guardrail kwargs for BedrockModel if configured via environment.
+
+    Public so the top-level chat agent applies the same guardrail as the
+    pipeline models — it sees all user input and all report content.
+    """
     if GUARDRAIL_ID and GUARDRAIL_VERSION:
         logger.info(f"GUARDRAIL_ENABLED id={GUARDRAIL_ID} version={GUARDRAIL_VERSION}")
         return {
@@ -152,10 +156,10 @@ def _validate_agent_output(output: str, agent_name: str, max_length: int = 20000
 
 
 # --- Models (Bedrock Guardrails applied to all models) ---
-_guardrails = _guardrail_config()
-RESEARCH_MODEL = BedrockModel(model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0", temperature=0.2, **_guardrails)
-SYNTHESIS_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.3, **_guardrails)
-CREATIVE_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.7, **_guardrails)
+GUARDRAILS = guardrail_config()
+RESEARCH_MODEL = BedrockModel(model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0", temperature=0.2, **GUARDRAILS)
+SYNTHESIS_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.3, **GUARDRAILS)
+CREATIVE_MODEL = BedrockModel(model_id="us.anthropic.claude-sonnet-4-6", temperature=0.7, **GUARDRAILS)
 
 
 # --- Agent 1: Financial Research ---

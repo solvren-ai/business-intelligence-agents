@@ -288,7 +288,14 @@ data "aws_iam_policy_document" "runtime_policy" {
     effect  = "Allow"
     actions = ["secretsmanager:GetSecretValue"]
     resources = [
-      "arn:aws:secretsmanager:${local.region}:${local.account_id}:secret:bedrock-agentcore-identity!default/oauth2/${var.stack_name_base}-runtime-gateway-auth*"
+      "arn:aws:secretsmanager:${local.region}:${local.account_id}:secret:bedrock-agentcore-identity!default/oauth2/${var.stack_name_base}-runtime-gateway-auth*",
+      # BI: tools/gateway.py ships APPROACH 1 (get_gateway_access_token), which
+      # reads the machine client secret directly to pass aws_client_metadata to
+      # Cognito. The comment above describes APPROACH 2 (the @requires_access_token
+      # decorator, commented out in gateway.py), so upstream's policy grants only
+      # the Token Vault secret and every Gateway tool call fails with
+      # AccessDeniedException. Drop this line if switching to APPROACH 2.
+      "arn:aws:secretsmanager:${local.region}:${local.account_id}:secret:/${var.stack_name_base}/machine_client_secret*"
     ]
   }
 
