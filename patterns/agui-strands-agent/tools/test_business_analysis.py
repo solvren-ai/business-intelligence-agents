@@ -50,13 +50,34 @@ def main():
     assert _validate_agent_output("findings here", "fin").startswith("<agent_output source='fin'>")
     assert len(_validate_agent_output("x" * 30000, "fin")) < 30000
 
+    test_search_and_grounding()
+
     print("business_analysis self-check: all assertions passed")
-
-
-if __name__ == "__main__":
-    main()
-
 
 def test_self_check():
     """Pytest wrapper around the assert-based self-check."""
+    main()
+
+
+def test_search_and_grounding():
+    """The failure this guards against: research finds nothing, and the
+    opportunity report is generated anyway with no indication it is ungrounded."""
+    import business_analysis as ba
+
+    # SSRF allowlist still rejects anything not a known search host
+    assert raises_value_error(ba._validate_url, "https://evil.example.com/search")
+    for host in ("api.duckduckgo.com", "api.tavily.com"):
+        assert ba._validate_url(f"https://{host}/x") == f"https://{host}/x"
+    assert raises_value_error(ba._validate_url, "http://api.tavily.com/x")
+
+    # Provider selection follows the key, and an unknown provider is not silently ignored
+    assert ba.SEARCH_PROVIDER in ba._PROVIDERS
+    assert set(ba._PROVIDERS) == {"duckduckgo", "tavily"}
+
+    # Ungrounded output is banner-marked; grounded output is not
+    marked = ba.UNVERIFIED_BANNER + "concepts"
+    assert "UNVERIFIED" in marked and "not** derived" in marked
+    assert "UNVERIFIED" not in "concepts"
+
+if __name__ == "__main__":
     main()

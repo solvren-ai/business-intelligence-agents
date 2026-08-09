@@ -493,6 +493,10 @@ resource "aws_bedrockagentcore_agent_runtime" "main" {
       BI_CHAT_MODEL_ID      = var.bi_chat_model_id
       BI_RESEARCH_MODEL_ID  = var.bi_research_model_id
       BI_SYNTHESIS_MODEL_ID = var.bi_synthesis_model_id
+      # BI: search provider. The key itself lives in Secrets Manager — only its
+      # name is passed here, so it is not readable from a GetAgentRuntime call.
+      SEARCH_API_KEY_SECRET = var.search_api_key == "" ? "" : aws_secretsmanager_secret.bi_search_api_key[0].name
+      SEARCH_PROVIDER       = var.search_provider != "" ? var.search_provider : (var.search_api_key == "" ? "duckduckgo" : "tavily")
     },
     # claude-agent-sdk patterns require CLAUDE_CODE_USE_BEDROCK=1
     local.is_claude_agent_sdk ? { CLAUDE_CODE_USE_BEDROCK = "1" } : {}

@@ -203,6 +203,27 @@ names the fix for each failure. Every check corresponds to something that has
 actually blocked a deployment; the account-level gates below are invisible until
 you hit them mid-`apply`.
 
+### Search provider — configure this, or the reports come back empty
+
+The research phase is only as good as its search tool, and the keyless default
+is not good. DuckDuckGo's Instant Answer API is not a search engine: it returns
+disambiguation stubs for famous entities and **nothing for most companies**. A
+real run against *Loyalty Juggernaut* — a Palo Alto SaaS company with a Forrester
+Wave placement and its own press releases — came back empty, and the agent
+concluded the company might not exist.
+
+Set a [Tavily](https://tavily.com) key (free tier available) in
+`terraform.tfvars`:
+
+```hcl
+search_api_key = "tvly-..."   # stored in Secrets Manager, not a runtime env var
+```
+
+Without it the agent still runs, but every analysis is marked **UNVERIFIED** and
+the opportunity report is explicitly framed as industry-generic rather than
+company-specific. `ANALYZE_COMPLETE ... evidence_sources=0` in the runtime logs
+is the signal that a run found nothing.
+
 ### Choosing models
 
 Which Anthropic models an account can invoke depends on its **AWS Marketplace

@@ -122,3 +122,18 @@ variable "bi_synthesis_model_id" {
   type        = string
   default     = "us.anthropic.claude-sonnet-4-6"
 }
+
+# BI: web search provider. DuckDuckGo (the keyless default) returns nothing for
+# most companies; set a Tavily key for real research. See README "Search".
+variable "search_api_key" {
+  description = "API key for the web search provider. Empty = keyless DuckDuckGo fallback."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "search_provider" {
+  description = "Search provider: tavily or duckduckgo. Defaults to tavily when a key is set."
+  type        = string
+  default     = ""
+}

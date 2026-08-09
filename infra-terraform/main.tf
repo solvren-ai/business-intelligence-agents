@@ -97,6 +97,8 @@ module "backend" {
   bi_chat_model_id      = var.bi_chat_model_id
   bi_research_model_id  = var.bi_research_model_id
   bi_synthesis_model_id = var.bi_synthesis_model_id
+  search_api_key        = var.search_api_key
+  search_provider       = var.search_provider
 
   depends_on = [module.cognito, module.amplify_hosting]
 }

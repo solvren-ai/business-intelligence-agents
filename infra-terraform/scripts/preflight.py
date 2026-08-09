@@ -12,6 +12,7 @@ Exit codes: 0 all clear, 1 blocking problem found.
 
 from __future__ import annotations
 
+import pathlib
 import shutil
 import subprocess
 import sys
@@ -130,10 +131,33 @@ def check_lambda_concurrency(region: str) -> None:
         )
 
 
+def check_search_provider() -> None:
+    """A missing search key is not a deploy failure — it is a silent quality
+    failure. DuckDuckGo returns nothing for most companies, so the agent
+    produces empty reports and says the company may not exist."""
+    print("\nSearch provider")
+    tfvars = pathlib.Path(__file__).resolve().parent.parent / "terraform.tfvars"
+    configured = False
+    if tfvars.exists():
+        for line in tfvars.read_text().splitlines():
+            stripped = line.strip()
+            if stripped.startswith("search_api_key") and stripped.split("=", 1)[-1].strip(' "') != "":
+                configured = True
+    if configured:
+        ok("search_api_key set — real web search")
+    else:
+        warn(
+            "no search_api_key: falling back to DuckDuckGo Instant Answer",
+            "that API returns nothing for most companies, so reports come back empty "
+            "and marked unverified. Set search_api_key (Tavily) in terraform.tfvars",
+        )
+
+
 def main() -> int:
     region = boto3.Session().region_name or "us-east-1"
     print(f"Preflight for region {region}")
     check_tools()
+    check_search_provider()
     if check_identity(region):
         check_models(region)
         check_lambda_concurrency(region)
