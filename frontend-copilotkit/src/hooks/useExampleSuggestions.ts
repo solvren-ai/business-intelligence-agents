@@ -24,11 +24,6 @@ export const useExampleSuggestions = () => {
         title: "Scheduling (Human In The Loop)",
         message: "Please schedule a meeting with me to learn about CopilotKit.",
       },
-      {
-        title: "Canvas (Shared State)",
-        message:
-          "Please demonstrate shared state, open the canvas, and then add some todos to it about learning about CopilotKit.",
-      },
     ],
     available: "always",
   })

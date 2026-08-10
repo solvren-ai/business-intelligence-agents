@@ -3,7 +3,7 @@
 
 import "@copilotkit/react-core/v2/styles.css"
 import { useEffect, useState } from "react"
-import { CopilotChat, CopilotKitProvider, useFrontendTool } from "@copilotkit/react-core/v2"
+import { CopilotChat, CopilotKitProvider } from "@copilotkit/react-core/v2"
 import { useAuth as useOidcAuth } from "react-oidc-context"
 import { loadAwsConfig, type AwsExportsConfig } from "@/lib/runtime-config"
 import { useExampleSuggestions } from "@/hooks/useExampleSuggestions"
@@ -11,54 +11,18 @@ import { useCopilotExamples } from "@/hooks/useCopilotExamples"
 import { useBusinessIntelligence } from "@/hooks/useBusinessIntelligence"
 import { biLog, describeToken } from "@/lib/debug"
 import { ThemeProvider } from "@/hooks/useTheme"
-import { TodoCanvas } from "@/components/canvas/TodoCanvas"
-import { ModeToggle } from "@/components/ui/mode-toggle"
 
 const COPILOTKIT_AGENT_ID = "default"
 
 function CopilotChatContent() {
-  const [mode, setMode] = useState<"chat" | "app">("chat")
-
   useExampleSuggestions()
   useCopilotExamples()
   useBusinessIntelligence()
 
-  useFrontendTool({
-    name: "enableAppMode",
-    description: "Enable app mode when working with the todo canvas.",
-    handler: async () => {
-      setMode("app")
-    },
-  })
-
-  useFrontendTool({
-    name: "enableChatMode",
-    description: "Enable chat mode",
-    handler: async () => {
-      setMode("chat")
-    },
-  })
-
   return (
     <div className="h-full flex flex-row">
-      <ModeToggle mode={mode} onModeChange={setMode} />
-      <div
-        className={`max-h-full overflow-y-auto [&_.copilotKitChat]:h-full [&_.copilotKitChat]:border-0 [&_.copilotKitChat]:shadow-none ${
-          mode === "app" ? "w-1/3 px-6 max-lg:hidden" : "flex-1 px-4 lg:px-6"
-        }`}
-      >
+      <div className="max-h-full flex-1 overflow-y-auto px-4 lg:px-6 [&_.copilotKitChat]:h-full [&_.copilotKitChat]:border-0 [&_.copilotKitChat]:shadow-none">
         <CopilotChat agentId={COPILOTKIT_AGENT_ID} className="h-full" />
-      </div>
-      <div
-        className={`h-full overflow-hidden ${
-          mode === "app"
-            ? "w-2/3 border-l dark:border-zinc-700 max-lg:w-full max-lg:border-l-0"
-            : "w-0 border-l-0"
-        }`}
-      >
-        <div className="h-full w-full lg:w-[66.666vw]">
-          <TodoCanvas />
-        </div>
       </div>
     </div>
   )
