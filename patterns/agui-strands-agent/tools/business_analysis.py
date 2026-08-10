@@ -1,12 +1,12 @@
 # Ported from aws-samples/sample-multi-agent-business-intelligence (MIT-0).
 # Security-reviewed upstream — keep changes minimal and deliberate.
 
-import contextvars
 import json
 import logging
 import os
 import random
 import re
+import threading
 import time
 import urllib.parse
 from collections import defaultdict
@@ -149,10 +149,38 @@ _USER_AGENTS = [
 ]
 
 
-# Counts searches that returned substantive content, per analysis run. A
-# ContextVar rather than a module global so concurrent requests in one container
-# cannot read each other's tally.
-_evidence_found: contextvars.ContextVar[int] = contextvars.ContextVar("evidence_found", default=0)
+# Counts searches that returned substantive content, per analysis run.
+#
+# This was a ContextVar, which silently did not work: web_search runs inside the
+# research sub-agents, and a ContextVar.set() in a child asyncio Task is
+# invisible to the parent, while a thread pool does not inherit the context at
+# all. The parent therefore always read 0 and banner-marked every report as
+# unverified, including grounded ones — a warning that fires every time is a
+# warning nobody reads.
+#
+# ponytail: a module counter under a lock instead. Correct across tasks and
+# threads; the ceiling is concurrent analyses in one container sharing the
+# tally, which the 5/min per-actor limit makes rare and which only mislabels
+# the banner. Key it by run id if that ever stops being true.
+_evidence_lock = threading.Lock()
+_evidence_count = 0
+
+
+def _reset_evidence() -> None:
+    global _evidence_count
+    with _evidence_lock:
+        _evidence_count = 0
+
+
+def _record_evidence() -> None:
+    global _evidence_count
+    with _evidence_lock:
+        _evidence_count += 1
+
+
+def _evidence_total() -> int:
+    with _evidence_lock:
+        return _evidence_count
 
 # DuckDuckGo returns a fixed JSON envelope even with no answer, so "we got a
 # 200" says nothing about whether we learned anything. Treat a response as
@@ -229,7 +257,7 @@ def web_search(query: str) -> str:
         logger.info(f"SEARCH_EMPTY provider={SEARCH_PROVIDER} query={query[:60]} chars={len(raw)}")
         return "No results found for this query."
 
-    _evidence_found.set(_evidence_found.get() + 1)
+    _record_evidence()
     return _filter_prompt_injection(_validate_search_response(raw))
 
 
@@ -454,9 +482,9 @@ def make_run_business_analysis(actor_id: str):
         logger.info(
             f"ANALYZE company={company} actor={actor_id} provider={SEARCH_PROVIDER}"
         )
-        _evidence_found.set(0)
+        _reset_evidence()
         tai_report = run_research_phase(company)
-        evidence = _evidence_found.get()
+        evidence = _evidence_total()
         opportunity_report = run_innovation_phase(tai_report, evidence)
         logger.info(f"ANALYZE_COMPLETE company={company} evidence_sources={evidence}")
         if evidence == 0:

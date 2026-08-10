@@ -51,6 +51,7 @@ def main():
     assert len(_validate_agent_output("x" * 30000, "fin")) < 30000
 
     test_search_and_grounding()
+    test_evidence_counter_crosses_threads()
 
     print("business_analysis self-check: all assertions passed")
 
@@ -78,6 +79,27 @@ def test_search_and_grounding():
     marked = ba.UNVERIFIED_BANNER + "concepts"
     assert "UNVERIFIED" in marked and "not** derived" in marked
     assert "UNVERIFIED" not in "concepts"
+
+
+def test_evidence_counter_crosses_threads():
+    """The bug this guards: the counter was a ContextVar, so an increment inside
+    a sub-agent (task or thread) was invisible to the caller and every report
+    was banner-marked unverified."""
+    import concurrent.futures
+
+    import business_analysis as ba
+
+    ba._reset_evidence()
+    assert ba._evidence_total() == 0
+
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda _: ba._record_evidence(), range(10)))
+    assert ba._evidence_total() == 10, ba._evidence_total()
+
+    ba._reset_evidence()
+    assert ba._evidence_total() == 0
+
+
 
 if __name__ == "__main__":
     main()
