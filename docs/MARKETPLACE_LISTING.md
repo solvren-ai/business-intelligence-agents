@@ -108,8 +108,15 @@ Given the seller positioning, (3) is the natural upsell and (1) is the door.
 
 ## Contract — **DECIDE**
 
-Standardized license terms are the low-friction option. A custom EULA is worth
-it only if the engagement scope needs terms the standard set does not cover.
+**Do not assume the Standard Contract for AWS Marketplace (SCMP) covers you.**
+AWS describes it as governing "digital solutions" — server software, SaaS,
+AI/ML algorithms — and its setup instructions cover only AMI and SaaS products.
+Professional services is not named. Confirm with
+aws-mp-standardcontract@amazon.com before relying on it.
+
+If it does not apply, you need your own services agreement. A structured
+starting draft is in [SERVICES_AGREEMENT_DRAFT.md](SERVICES_AGREEMENT_DRAFT.md)
+— it is not legal advice and must be reviewed by a solicitor.
 
 ---
 
