@@ -119,7 +119,12 @@ variable "search_api_key" {
 }
 
 variable "search_provider" {
-  description = "Search provider: tavily or duckduckgo."
+  description = "Search provider: agentcore, tavily, or duckduckgo. See modules/backend/variables.tf."
   type        = string
   default     = ""
+
+  validation {
+    condition     = contains(["", "agentcore", "tavily", "duckduckgo"], var.search_provider)
+    error_message = "search_provider must be one of: agentcore, tavily, duckduckgo."
+  }
 }

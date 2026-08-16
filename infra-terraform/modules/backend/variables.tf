@@ -133,7 +133,12 @@ variable "search_api_key" {
 }
 
 variable "search_provider" {
-  description = "Search provider: tavily or duckduckgo. Defaults to tavily when a key is set."
+  description = "Search provider: agentcore (managed, no key, $7/1k queries), tavily (needs search_api_key), or duckduckgo (keyless, poor coverage). Defaults to tavily when a key is set, else duckduckgo."
   type        = string
   default     = ""
+
+  validation {
+    condition     = contains(["", "agentcore", "tavily", "duckduckgo"], var.search_provider)
+    error_message = "search_provider must be one of: agentcore, tavily, duckduckgo."
+  }
 }

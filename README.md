@@ -212,12 +212,25 @@ real run against *Loyalty Juggernaut* — a Palo Alto SaaS company with a Forres
 Wave placement and its own press releases — came back empty, and the agent
 concluded the company might not exist.
 
-Set a [Tavily](https://tavily.com) key (free tier available) in
-`terraform.tfvars`:
+Three providers, selected with `search_provider` in `terraform.tfvars`:
+
+| `search_provider` | Key needed | Notes |
+|---|---|---|
+| `tavily` | `search_api_key` | Free tier; built for agents, returns prose not links |
+| `agentcore` | none | AWS-managed, authenticates with the Gateway IAM role, ~$7/1k queries. **Infrastructure is wired; the agent-side call is not yet implemented** — see below |
+| `duckduckgo` | none | Default fallback. Poor company coverage; use only to see the pipeline run |
 
 ```hcl
-search_api_key = "tvly-..."   # stored in Secrets Manager, not a runtime env var
+search_provider = "tavily"
+search_api_key  = "tvly-..."   # stored in Secrets Manager, not a runtime env var
 ```
+
+**AgentCore web search status.** Setting `search_provider = "agentcore"` creates
+the Gateway connector target and its IAM grant, but the agent does not yet call
+it — `web_search` returns `Search misconfigured: unknown provider agentcore`
+rather than failing quietly. Finishing it means moving the research sub-agents
+from the local HTTP `web_search` onto the Gateway's MCP tool, which also changes
+how grounding is counted. Use `tavily` until that lands.
 
 Without it the agent still runs, but every analysis is marked **UNVERIFIED** and
 the opportunity report is explicitly framed as industry-generic rather than
