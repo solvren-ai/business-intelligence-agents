@@ -115,7 +115,7 @@ Professional services is not named. Confirm with
 aws-mp-standardcontract@amazon.com before relying on it.
 
 If it does not apply, you need your own services agreement. A structured
-starting draft is in [SERVICES_AGREEMENT_DRAFT.md](SERVICES_AGREEMENT_DRAFT.md)
+starting draft is in [PROFESSIONAL_SERVICES_TERMS.md](PROFESSIONAL_SERVICES_TERMS.md)
 — it is not legal advice and must be reviewed by a solicitor.
 
 ---
