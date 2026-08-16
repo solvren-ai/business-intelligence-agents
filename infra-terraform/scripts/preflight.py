@@ -137,19 +137,35 @@ def check_search_provider() -> None:
     produces empty reports and says the company may not exist."""
     print("\nSearch provider")
     tfvars = pathlib.Path(__file__).resolve().parent.parent / "terraform.tfvars"
-    configured = False
+    provider, has_key = "", False
     if tfvars.exists():
         for line in tfvars.read_text().splitlines():
             stripped = line.strip()
-            if stripped.startswith("search_api_key") and stripped.split("=", 1)[-1].strip(' "') != "":
-                configured = True
-    if configured:
-        ok("search_api_key set — real web search")
+            if "=" not in stripped or stripped.startswith("#"):
+                continue
+            name, _, value = stripped.partition("=")
+            value = value.split("#", 1)[0].strip().strip('"')
+            if name.strip() == "search_provider":
+                provider = value
+            elif name.strip() == "search_api_key" and value:
+                has_key = True
+
+    effective = provider or ("tavily" if has_key else "duckduckgo")
+    if effective == "agentcore":
+        ok("search_provider = agentcore — AWS-managed search, no key needed (billed per query)")
+    elif effective == "tavily" and has_key:
+        ok("search_provider = tavily with a key set")
+    elif effective == "tavily":
+        bad(
+            "search_provider = tavily but search_api_key is empty",
+            "set search_api_key in terraform.tfvars, or switch to agentcore",
+        )
     else:
         warn(
-            "no search_api_key: falling back to DuckDuckGo Instant Answer",
+            "falling back to DuckDuckGo Instant Answer",
             "that API returns nothing for most companies, so reports come back empty "
-            "and marked unverified. Set search_api_key (Tavily) in terraform.tfvars",
+            'and marked unverified. Set search_provider = "agentcore" (no key) or '
+            "search_api_key (Tavily) in terraform.tfvars",
         )
 
 

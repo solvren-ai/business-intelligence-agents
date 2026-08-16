@@ -73,7 +73,7 @@ def test_search_and_grounding():
 
     # Provider selection follows the key, and an unknown provider is not silently ignored
     assert ba.SEARCH_PROVIDER in ba._PROVIDERS
-    assert set(ba._PROVIDERS) == {"duckduckgo", "tavily"}
+    assert set(ba._PROVIDERS) == {"duckduckgo", "tavily", "agentcore"}
 
     # Ungrounded output is banner-marked; grounded output is not
     marked = ba.UNVERIFIED_BANNER + "concepts"

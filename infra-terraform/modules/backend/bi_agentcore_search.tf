@@ -51,7 +51,7 @@ resource "null_resource" "bi_websearch_target" {
     interpreter = ["bash", "-c"]
     command     = <<-EOT
       set -e
-      python3 - <<'PYEOF'
+      uv run --no-project --with boto3 --with 'botocore[crt]' python - <<'PYEOF'
 import boto3, botocore
 
 client = boto3.client("bedrock-agentcore-control", region_name="${local.region}")
@@ -89,7 +89,7 @@ PYEOF
     on_failure = continue
     interpreter = ["bash", "-c"]
     command     = <<-EOT
-      python3 - <<'PYEOF'
+      uv run --no-project --with boto3 --with 'botocore[crt]' python - <<'PYEOF'
 import boto3
 
 client = boto3.client("bedrock-agentcore-control", region_name="${self.triggers.region}")

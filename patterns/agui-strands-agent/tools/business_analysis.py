@@ -1,6 +1,7 @@
 # Ported from aws-samples/sample-multi-agent-business-intelligence (MIT-0).
 # Security-reviewed upstream — keep changes minimal and deliberate.
 
+import base64
 import json
 import logging
 import os
@@ -65,6 +66,7 @@ def sanitize_company_name(name: str) -> str:
 SEARCH_PROVIDER = os.environ.get("SEARCH_PROVIDER") or "duckduckgo"
 _SEARCH_API_KEY_SECRET = os.environ.get("SEARCH_API_KEY_SECRET", "")
 _search_key_cache: dict[str, str] = {}
+_gateway_cache: dict[str, object] = {}
 
 
 def _search_api_key() -> str:
@@ -222,7 +224,120 @@ def _tavily(query: str) -> str:
     return "\n\n".join(c for c in chunks if c).strip()
 
 
-_PROVIDERS = {"duckduckgo": _duckduckgo, "tavily": _tavily}
+def _gateway_search_config() -> tuple[str, str]:
+    """Resolve the Gateway URL and the connector's MCP tool name.
+
+    The tool is named "<target>___WebSearch", where the target is the one
+    created in bi_agentcore_search.tf — *not* the MCP client prefix. Cached: SSM
+    is a network call and every sub-agent search would repeat it.
+    """
+    if "url" not in _gateway_cache:
+        import boto3
+
+        region = os.environ.get("AWS_REGION", "us-east-1")
+        stack = os.environ["STACK_NAME"]
+        ssm = boto3.client("ssm", region_name=region)
+        url = ssm.get_parameter(Name=f"/{stack}/gateway_url")["Parameter"]["Value"]
+        _gateway_cache["url"] = url
+        _gateway_cache["tool"] = f"{stack}-web-search___WebSearch"
+        # The Gateway host is per-stack, so it cannot be a static allowlist
+        # entry. Add the exact host once resolved — still exact-match, no
+        # wildcards.
+        host = urllib.parse.urlparse(url).hostname
+        if host:
+            ALLOWED_SEARCH_HOSTS.add(host)
+    return _gateway_cache["url"], _gateway_cache["tool"]
+
+
+def _gateway_token() -> str:
+    """Client-credentials token for the Gateway, cached until shortly before expiry.
+
+    Deliberately not get_gateway_access_token(): that propagates a user identity
+    for Cedar policy evaluation, which a search tool does not need, and
+    web_search has no actor in scope.
+    """
+    if _gateway_cache.get("token_expiry", 0) > time.time():
+        return _gateway_cache["token"]
+    import boto3
+
+    region = os.environ.get("AWS_REGION", "us-east-1")
+    stack = os.environ["STACK_NAME"]
+    ssm = boto3.client("ssm", region_name=region)
+    sm = boto3.client("secretsmanager", region_name=region)
+    domain = ssm.get_parameter(Name=f"/{stack}/cognito_provider")["Parameter"]["Value"]
+    client_id = ssm.get_parameter(Name=f"/{stack}/machine_client_id")["Parameter"]["Value"]
+    secret = sm.get_secret_value(SecretId=f"/{stack}/machine_client_secret")["SecretString"]
+
+    basic = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+    resp = http_requests.post(
+        f"https://{domain}/oauth2/token",
+        headers={
+            "Authorization": f"Basic {basic}",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        data={
+            "grant_type": "client_credentials",
+            "scope": f"{stack}-gateway/read {stack}-gateway/write",
+        },
+        timeout=30,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    _gateway_cache["token"] = payload["access_token"]
+    _gateway_cache["token_expiry"] = time.time() + int(payload.get("expires_in", 3600)) - 60
+    return _gateway_cache["token"]
+
+
+def _agentcore(query: str) -> str:
+    """AgentCore's managed web search, proxied through the Gateway as an MCP tool.
+
+    No third-party key — the Gateway's own IAM role authorises it, which needs
+    bedrock-agentcore:InvokeWebSearch (see bi_agentcore_search.tf). Billed per
+    query, so this is not the free option, just the keyless one.
+    """
+    url, tool = _gateway_search_config()
+    _validate_url(url)
+    resp = http_requests.post(
+        url,
+        headers={
+            "Authorization": f"Bearer {_gateway_token()}",
+            "Content-Type": "application/json",
+            # The Gateway may answer as SSE rather than plain JSON.
+            "Accept": "application/json, text/event-stream",
+        },
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": tool, "arguments": {"query": query}},
+        },
+        timeout=60,
+    )
+    resp.raise_for_status()
+    body = resp.text
+    if "data:" in body:
+        body = "".join(l[5:] for l in body.splitlines() if l.startswith("data:"))
+    payload = json.loads(body)
+    if "error" in payload:
+        logger.warning(f"AGENTCORE_SEARCH_ERROR {json.dumps(payload['error'])[:200]}")
+        return ""
+    result = payload.get("result", {})
+    if result.get("isError"):
+        logger.warning("AGENTCORE_SEARCH_TOOL_ERROR")
+        return ""
+    blocks = result.get("content") or []
+    raw = blocks[0].get("text", "") if blocks else ""
+    # content[0].text is itself JSON: {"results": [{title,url,text,publishedDate}]}
+    try:
+        hits = json.loads(raw).get("results") or []
+    except (json.JSONDecodeError, AttributeError):
+        return raw
+    return "\n\n".join(
+        f"[{h.get('title', '')}] {h.get('url', '')}\n{h.get('text', '')}" for h in hits
+    ).strip()
+
+
+_PROVIDERS = {"duckduckgo": _duckduckgo, "tavily": _tavily, "agentcore": _agentcore}
 
 
 # --- Direct HTTP Web Search (no nested agent) ---
