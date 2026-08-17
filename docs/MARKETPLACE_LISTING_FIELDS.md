@@ -80,12 +80,14 @@ and size constraints.
 ## Short description
 `1,000 char limit — anything over 188 chars hides behind "show more"`
 
-Under 188 so buyers read all of it without clicking. Contains the primary
-keyword. AWS also asks you to *"avoid unnecessary capitalization and punctuation
-marks"* and *"include only critical and useful information"*:
+Leads with business value — the outcome a buyer is paying for — rather than the
+mechanism. Under 188 so it renders in full without a "show more" click, carries
+the primary keyword, and follows AWS's guidance to *"avoid unnecessary
+capitalization and punctuation marks"* and *"include only critical and useful
+information"*:
 
 ```
-AI agent deployment for business intelligence. We build and deploy a multi-agent research system on Amazon Bedrock AgentCore in your AWS account, then hand it over running.
+Turn days of manual account research into minutes. AI agent deployment that analyzes any company and returns an intelligence report with ranked growth opportunities.
 ```
 
 ---
