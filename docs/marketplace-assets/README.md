@@ -3,16 +3,32 @@
 Images for the AWS Marketplace product listing. Both meet the required spec:
 **780 x 439 px, 16:9, PNG, no transparency (RGB, not RGBA).**
 
+### Listing images — "Images and videos" field
+Spec: 780 x 439 px, 16:9, PNG, no transparency (RGB, not RGBA).
+
 | File | Use |
 |---|---|
 | `01-architecture.png` | How it is built and where it runs |
 | `02-how-it-works.png` | Buyer workflow and the measured value claims |
+
+### Product logo — "Product logo S3 URL" field
+A **separate form field** from the listing images. Spec: PNG or JPG, white or
+transparent background, 120–640 px, 1:1 or 2:1 ratio.
+
+| File | Ratio | Notes |
+|---|---|---|
+| `logo-wide-640x320.png` | 2:1 | Recommended — the tagline is legible at listing size |
+| `logo-square-512x512.png` | 1:1 | Use where a square avatar is required |
+
+The mark is three coloured nodes converging on one dark node: three research
+agents feeding a single synthesis, which is literally what the pipeline does.
 
 Regenerate after any change:
 
 ```bash
 uv run --no-project --with pillow python make_arch.py
 uv run --no-project --with pillow python make_flow.py
+uv run --no-project --with pillow python make_logo.py
 ```
 
 The scripts are the source of truth — edit those, not the PNGs.
@@ -31,9 +47,10 @@ public claims on a listing carrying the company name.
 
 ## Still needed — these cannot be generated
 
-**Product logo.** Brand identity, not a diagram. Requirements: `.png`/`.jpg`,
-white or transparent background, 120–640 px, 1:1 or 2:1 ratio. The seller
-profile already has a header image; reuse it if it fits the constraints.
+**A designed brand identity.** The logo here is a clean, serviceable mark built
+from the product's own structure — good enough to list with, and not a
+substitute for a designer if the brand matters commercially. Your seller
+profile header image is an alternative if it meets the size and ratio limits.
 
 **Product screenshots.** Real UI captures of a completed report card, the
 opportunity card, and the confirmation card. A generated mockup of application
