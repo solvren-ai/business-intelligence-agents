@@ -407,7 +407,7 @@ Examples:
 
 Notes:
   - Remote mode: Tests deployed agent
-  - Local mode: Pattern read from infra-cdk/config.yaml to start correct agent
+  - Local mode: Pattern read from config.yaml to start correct agent
   - Use --pattern to override the config value for local testing
   - Always runs in interactive conversation mode
         """,

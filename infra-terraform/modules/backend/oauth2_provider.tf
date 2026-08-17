@@ -137,7 +137,7 @@ resource "aws_iam_role_policy" "oauth2_provider" {
 # Package the Lambda code
 data "archive_file" "oauth2_provider" {
   type        = "zip"
-  source_file = "${path.module}/../../../infra-cdk/lambdas/oauth2-provider/index.py"
+  source_file = "${path.module}/../../../lambdas/oauth2-provider/index.py"
   output_path = "${path.module}/artifacts/oauth2-provider.zip"
 }
 

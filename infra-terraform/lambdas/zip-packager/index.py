@@ -8,7 +8,7 @@ Downloads ARM64 wheels, extracts them, bundles with agent code,
 and uploads to S3. Invoked directly by Terraform (no CloudFormation
 Custom Resource protocol).
 
-Core packaging logic mirrors infra-cdk/lambdas/zip-packager/index.py
+Core packaging logic mirrors lambdas/zip-packager/index.py
 but uses a simple request/response interface instead of the CF
 Custom Resource callback pattern.
 """

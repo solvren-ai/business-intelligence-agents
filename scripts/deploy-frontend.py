@@ -415,7 +415,7 @@ def main() -> int:
     script_dir = Path(__file__).parent.resolve()
     project_root = script_dir.parent
     frontend_dir = project_root / "frontend"
-    config_path = project_root / "infra-cdk" / "config.yaml"
+    config_path = project_root / "config.yaml"
 
     log_info("🚀 Starting frontend deployment process...")
     print()

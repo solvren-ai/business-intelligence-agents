@@ -22,7 +22,7 @@ Verified on a live run: **2m04s end to end, 18 sources cited**.
 
 | Original | Actual | Why |
 |---|---|---|
-| CDK, delete `infra-terraform/` | **Terraform**, `infra-cdk/` kept untouched | Terraform became the working path; deleting upstream dirs causes merge conflicts every sync |
+| CDK, delete `infra-terraform/` | **Terraform**, `infra-cdk/` deleted (2026-08-16) | Terraform became the working path. `infra-cdk/` was kept for a while to avoid merge conflicts, then removed once its only live consumer — `lambdas/oauth2-provider/index.py`, packaged by `oauth2_provider.tf` — was moved to the project root. Upstream merges now conflict on that directory; delete it again on each sync |
 | Pooled multi-tenant SaaS first | **Deploy into the customer's own account** | `tenant_id` is carried but enforced nowhere, so one deployment cannot safely serve two customers |
 | Public SaaS Marketplace listing | **Professional Services listing** | SaaS needs tenant isolation, Metering and Entitlement APIs, and a registration landing page — none exist. Services matches the seller profile and can ship now |
 | Todo canvas / charts as demo surface | **Removed the todo canvas** | Upstream CopilotKit demo scaffolding; wrong first impression for a BI product |

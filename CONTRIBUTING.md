@@ -69,7 +69,7 @@ This section describes how _FAST contributors_ should get started. If you are a 
    
    For frontend-specific development, see [Frontend README](frontend/README.md).
    
-   For infrastructure development, see [Infrastructure README](infra-cdk/README.md).
+   For infrastructure development, see [Infrastructure README](infra-terraform/README.md).
 
 ## Project Structure
 
@@ -78,7 +78,8 @@ Familiarize yourself with the project structure:
 - `docs/`: Documentation files
 - `frontend/`: Web UI components (React)
 - `gateway/`: Shared utilities and tools for AgentCore Gateway integration
-- `infra-cdk/`: Infrastructure as Code (CDK)
+- `infra-terraform/`: Infrastructure as Code (Terraform)
+- `lambdas/`: Shared Lambda function sources
 - `patterns/`: Implementation of Agentic patterns to be deployed into AgentCore
 - `scripts/`: Utility scripts for development, testing, and deployment
 - `tests/`: Unit and integration tests

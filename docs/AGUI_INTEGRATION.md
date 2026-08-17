@@ -92,7 +92,7 @@ Uses the `copilotkit` python library (`LangGraphAGUIAgent`) to wrap a LangGraph 
 
 The AG-UI parser is automatically selected based on the pattern name prefix. Any pattern starting with `agui-` uses the AG-UI parser (`parsers/agui.ts`). Unlike the HTTP patterns — which each require a framework-specific parser (Strands, LangGraph, Claude) to handle their different streaming formats — all AG-UI patterns share a single parser. This is one of the key benefits of the AG-UI protocol: the backend framework is abstracted away behind a standard event vocabulary, so the frontend doesn't need to know whether the agent uses Strands or LangGraph.
 
-See `frontend/src/lib/agentcore-client/client.ts` for the parser selection logic and `infra-cdk/config.yaml` comments for the full prefix-to-parser mapping.
+See `frontend/src/lib/agentcore-client/client.ts` for the parser selection logic and `config.yaml` comments for the full prefix-to-parser mapping.
 
 ### AG-UI Payload Format
 
@@ -102,7 +102,7 @@ The frontend automatically sends the correct payload format based on the pattern
 
 ## Deployment
 
-Set the pattern in `infra-cdk/config.yaml`:
+Set the pattern in `config.yaml`:
 
 ```yaml
 backend:

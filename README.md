@@ -317,7 +317,8 @@ limit (20 req/min) are the backstops.
 | `frontend-copilotkit/` | The deployed UI (CopilotKit v2, generative-UI cards) |
 | `infra-terraform/lambdas/copilotkit-runtime/` | The bridge Lambda (TypeScript, esbuild-bundled) |
 | `infra-terraform/` | Deployment (`modules/backend`, `modules/cognito`, `modules/amplify-hosting`) |
-| `frontend/`, `infra-cdk/`, other `patterns/*` | Upstream template code, kept untouched so merges stay clean |
+| `lambdas/` | Shared Lambda sources; `oauth2-provider/` is packaged by Terraform |
+| `frontend/`, other `patterns/*` | Upstream template code, kept untouched so merges stay clean |
 
 ### Tool surface
 

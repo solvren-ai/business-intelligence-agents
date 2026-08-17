@@ -79,12 +79,11 @@ This pattern uses **AgentCore Memory** via the official LangGraph AWS integratio
 ## Deployment
 
 ```bash
-cd infra-cdk
-# Set pattern in config.yaml:
-#   backend:
-#     pattern: langgraph-single-agent
-#     deployment_type: docker  # or zip
-cdk deploy
+cd infra-terraform
+# Set pattern in terraform.tfvars:
+#   backend_pattern  = "langgraph-single-agent"
+#   deployment_type  = "docker"  # or zip
+terraform apply
 ```
 
 Both Docker and ZIP deployment types are supported.

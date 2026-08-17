@@ -19,7 +19,7 @@ uv pip install -r requirements.txt
 
 ### test-agent.py
 
-Interactive chat interface for testing agent invocations with conversation continuity. Automatically detects the agent pattern from `infra-cdk/config.yaml`.
+Interactive chat interface for testing agent invocations with conversation continuity. Automatically detects the agent pattern from `config.yaml`.
 
 **Modes:**
 

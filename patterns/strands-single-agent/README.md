@@ -94,12 +94,11 @@ See [Memory Integration Guide](../../docs/MEMORY_INTEGRATION.md) for full detail
 ## Deployment
 
 ```bash
-cd infra-cdk
-# Set pattern in config.yaml:
-#   backend:
-#     pattern: strands-single-agent
-#     deployment_type: docker  # or zip
-cdk deploy
+cd infra-terraform
+# Set pattern in terraform.tfvars:
+#   backend_pattern  = "strands-single-agent"
+#   deployment_type  = "docker"  # or zip
+terraform apply
 ```
 
 Both Docker and ZIP deployment types are supported.

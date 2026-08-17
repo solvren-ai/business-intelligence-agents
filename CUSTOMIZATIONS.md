@@ -40,9 +40,17 @@ Every deliberate divergence from upstream is marked with a `# BI:` / `// BI:` co
 | Solution README | `README.md` (upstream preserved as `README.FAST.md`) | replaced, `merge=ours` |
 | Feedback API removed | `infra-terraform/modules/backend/feedback.tf` (deleted), plus its references in `modules/backend/{outputs,ssm,locals}.tf`, `infra-terraform/outputs.tf`, `scripts/deploy-frontend.{sh,py}` | delete |
 
-Unused upstream patterns, `infra-cdk/`, and upstream `frontend/` are kept in-tree
-on purpose: deleting them causes recurring modify/delete conflicts on every
-upstream merge. They deploy nothing.
+Unused upstream patterns and upstream `frontend/` are kept in-tree on purpose:
+deleting them causes recurring modify/delete conflicts on every upstream merge.
+They deploy nothing.
+
+`infra-cdk/` was the exception — deleted 2026-08-16. Its `lambdas/` and
+`config.yaml` moved to the project root first, because
+`infra-terraform/modules/backend/oauth2_provider.tf` packages
+`lambdas/oauth2-provider/index.py` and `scripts/{utils,deploy-frontend}.py` read
+`config.yaml`. `scripts/deploy-with-codebuild.py` was deleted with it (it drove
+`cdk deploy`). Expect modify/delete conflicts on `infra-cdk/` at every upstream
+sync; resolve by deleting.
 
 The feedback API is the one upstream feature deleted rather than left in place,
 because unlike those it *does* deploy: a Cognito-authorized REST API, a Lambda,

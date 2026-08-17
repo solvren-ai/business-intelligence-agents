@@ -18,7 +18,7 @@ Long-term memory (LTM) is supported on the **`strands-single-agent`** pattern. I
 
 ### Configuration
 
-Toggle LTM in `infra-cdk/config.yaml`:
+Toggle LTM in `config.yaml`:
 
 ```yaml
 backend:

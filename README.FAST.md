@@ -31,20 +31,20 @@ If you are a delivery scientist or engineer who wants to use FAST to build a ful
 
 FAST is designed to be forked and deployed out of the box with a security-approved baseline system working. Your task will be to customize it to create your own full stack application to do (literally) anything on AgentCore.
 
-Deploying the full stack out-of-the-box FAST baseline system is only a few cdk commands once you have forked the repo, namely: 
+Deploying the full stack out-of-the-box FAST baseline system is only a few terraform commands once you have forked the repo, namely: 
 
 ```bash
-cd infra-cdk
-npm install
-cdk bootstrap # Once ever
-cdk deploy
+cd infra-terraform
+cp terraform.tfvars.example terraform.tfvars   # set stack_name_base, admin_user_email
+terraform init
+terraform apply
 cd ..
 python scripts/deploy-frontend.py
 ```
 
 See the [deployment guide](docs/DEPLOYMENT.md) for detailed instructions on how to deploy FAST into an AWS account.
 
-> **Terraform alternative:** FAST also supports Terraform for infrastructure deployment. See [`infra-terraform/README.md`](infra-terraform/README.md) for the Terraform deployment guide. We recommend choosing one infrastructure tool and deleting the other directory (`infra-cdk/` or `infra-terraform/`) from your fork to keep things clean.
+> **Note:** This fork deploys with Terraform only. The upstream CDK stack (`infra-cdk/`) has been removed; the shared Lambda sources it held now live in `lambdas/` at the project root. See [`infra-terraform/README.md`](infra-terraform/README.md) for the deployment guide.
 
 What comes next? That's up to you, the developer. With your requirements in mind, open up your coding assistant, describe what you'd like to do, and begin. The steering docs in this repository help guide coding assistants with best practices, and encourage them to always refer to the documentation built-in to the repository to make sure you end up building something great.
 
@@ -91,22 +91,14 @@ fullstack-agentcore-solution-template/
 │   ├── components.json     # shadcn/ui configuration
 │   ├── vite.config.ts      # Vite configuration
 │   └── package.json
-├── infra-cdk/              # CDK infrastructure code
-│   ├── lib/                # CDK stack definitions
-│   │   ├── utils/          # Shared CDK utilities
-│   │   ├── amplify-hosting-stack.ts
-│   │   ├── backend-stack.ts
-│   │   ├── cognito-stack.ts
-│   │   └── fast-main-stack.ts
-│   ├── bin/                # CDK app entry point
-│   ├── lambdas/            # Lambda function code
-│   │   ├── cedar-policy/    # Cedar Policy Engine lifecycle
-│   │   ├── oauth2-provider/ # OAuth2 Credential Provider lifecycle
-│   │   ├── pretoken-v3/     # Cognito V3 Pre-Token Generation Lambda
-│   │   ├── feedback/       # Feedback API handler
-│   │   └── zip-packager/   # Runtime ZIP packager
-│   └── config.yaml         # Deployment configuration
-├── infra-terraform/        # Terraform infrastructure (alternative to CDK)
+├── lambdas/                # Shared Lambda function code
+│   ├── cedar-policy/       # Cedar Policy Engine lifecycle
+│   ├── oauth2-provider/    # OAuth2 Credential Provider lifecycle
+│   ├── pretoken-v3/        # Cognito V3 Pre-Token Generation Lambda
+│   ├── feedback/           # Feedback API handler
+│   └── zip-packager/       # Runtime ZIP packager
+├── config.yaml             # Deployment configuration (frontend/test scripts)
+├── infra-terraform/        # Terraform infrastructure
 │   ├── modules/            # Terraform modules
 │   │   ├── amplify-hosting/ # Amplify Hosting module
 │   │   ├── cognito/        # Cognito User Pool module

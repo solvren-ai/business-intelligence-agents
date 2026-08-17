@@ -40,7 +40,7 @@ config.yaml / terraform.tfvars
 ```
 
 **Key design principle: one Lambda, two IaC frontends.** The Python handler in
-`infra-cdk/lambdas/registry-record/index.py` is the single source of registry
+`lambdas/registry-record/index.py` is the single source of registry
 logic. Both CDK and Terraform invoke the *same* file:
 
 - **CDK** wires it as a CloudFormation Custom Resource (lifecycle events delivered
@@ -57,7 +57,7 @@ This keeps the registry API contract in exactly one place. Do not fork the logic
 
 The feature is opt-in and identical in shape across both stacks.
 
-### CDK — `infra-cdk/config.yaml`
+### CDK — `config.yaml`
 
 ```yaml
 # AgentCore Registry — register this agent in an existing registry for discovery
@@ -93,7 +93,7 @@ The feature is opt-in and identical in shape across both stacks.
 
 ## 3. The shared Lambda handler (contract)
 
-`infra-cdk/lambdas/registry-record/index.py` — `requirements.txt`: `boto3>=1.38.0`,
+`lambdas/registry-record/index.py` — `requirements.txt`: `boto3>=1.38.0`,
 runtime `python3.13`, handler `handler` (CDK) / `index.handler` (Terraform).
 
 It dispatches on CloudFormation-style events:
@@ -230,7 +230,7 @@ Every resource is guarded by `count = var.registry_id != null ? 1 : 0`. Resource
    granting CloudWatch Logs + the five registry actions (scoped to registry ARN +
    `/*`), and the role-policy attachment.
 3. **`data.archive_file.registry_record`** — zips
-   `../../../infra-cdk/lambdas/registry-record/index.py` (reuses the CDK Lambda
+   `../../../lambdas/registry-record/index.py` (reuses the CDK Lambda
    source — do not duplicate).
 4. **`aws_lambda_function.registry_record`** — python3.13, handler `index.handler`,
    60s timeout, `depends_on` the log group + role policy.

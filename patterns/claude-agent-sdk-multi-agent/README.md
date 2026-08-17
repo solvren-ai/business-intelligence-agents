@@ -153,12 +153,11 @@ Constraints:
 ## Deployment
 
 ```bash
-cd infra-cdk
-# Set pattern in config.yaml:
-#   backend:
-#     pattern: claude-agent-sdk-multi-agent
-#     deployment_type: docker
-cdk deploy
+cd infra-terraform
+# Set pattern in terraform.tfvars:
+#   backend_pattern  = "claude-agent-sdk-multi-agent"
+#   deployment_type  = "docker"
+terraform apply
 ```
 
 **Note**: This pattern requires `deployment_type: docker` because it needs Node.js and the `@anthropic-ai/claude-code` npm package installed at build time. ZIP deployment is not supported.

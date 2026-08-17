@@ -313,7 +313,7 @@ LangChain uses content blocks to support multimodal messages (text, images, tool
 2. Create a parser: `frontend/src/lib/agentcore-client/parsers/my-pattern.ts`
    - Export a `ChunkParser` function that converts SSE lines into `StreamEvent`s via `callback()`
 3. Register it in `frontend/src/lib/agentcore-client/client.ts` (add to the parser map in the constructor)
-4. Set `pattern: my-pattern` in `infra-cdk/config.yaml`
+4. Set `pattern: my-pattern` in `config.yaml`
 
 ---
 

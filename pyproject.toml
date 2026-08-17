@@ -85,7 +85,7 @@ conflicts = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["gateway*", "scripts*"]
-exclude = ["tests*", "infra-cdk*", "frontend*", "patterns*"]
+exclude = ["tests*", "frontend*", "patterns*"]
 
 [tool.ruff]
 line-length = 88

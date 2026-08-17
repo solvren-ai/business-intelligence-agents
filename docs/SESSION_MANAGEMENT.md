@@ -204,7 +204,7 @@ When resuming a session, the key insight is that the agent's session manager (wh
 
 ## Implementation Reference: DynamoDB + API Gateway
 
-This section provides concrete infrastructure guidance for Pattern 2. The implementation follows the same patterns as the existing FAST Feedback API (`infra-cdk/lambdas/feedback/`).
+This section provides concrete infrastructure guidance for Pattern 2. The implementation follows the same patterns as the existing FAST Feedback API (`lambdas/feedback/`).
 
 ### CDK: DynamoDB Table
 
@@ -248,14 +248,14 @@ Follow the existing Feedback API pattern for CORS configuration and Lambda integ
 
 ### Lambda Handler
 
-Create `infra-cdk/lambdas/sessions/index.py` following the Powertools pattern used by the Feedback Lambda. The handler should:
+Create `lambdas/sessions/index.py` following the Powertools pattern used by the Feedback Lambda. The handler should:
 
 - Use `APIGatewayRestResolver` with CORS config from environment
 - Extract `userId` from `request_context.authorizer.claims["sub"]`
 - Query DynamoDB with `userId` as partition key
 - Return sessions sorted by `updatedAt` descending
 
-See `infra-cdk/lambdas/feedback/index.py` for the exact patterns to follow (imports, CORS setup, Cognito claims extraction, error handling).
+See `lambdas/feedback/index.py` for the exact patterns to follow (imports, CORS setup, Cognito claims extraction, error handling).
 
 ### SSM Parameter
 

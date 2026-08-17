@@ -2,13 +2,11 @@
 
 This guide walks you through deploying the Fullstack AgentCore Solution Template (FAST) to AWS.
 
-> **Terraform alternative:** This guide covers CDK deployment. FAST also supports Terraform -- see the [Terraform Deployment Guide](TERRAFORM_DEPLOYMENT.md) for the Terraform deployment guide. We recommend choosing one infrastructure tool and deleting the other directory (`infra-cdk/` or `infra-terraform/`) from your fork to keep things clean.
+> **⚠️ Obsolete for this fork.** This guide documents the upstream CDK deployment, and `infra-cdk/` has been removed here. The commands below will not run as written; it is kept only as a reference for the architecture and configuration options. For the deployment path that works, use the [Terraform Deployment Guide](TERRAFORM_DEPLOYMENT.md).
 
 ## Prerequisites
 
-> **Note:** If you prefer not to install local tooling, see [Option B: Deploy via CodeBuild](#option-b-deploy-via-codebuild) — requires only Python 3.11+ and AWS CLI.
-
-For local deployment (Option A), ensure you have:
+For local deployment, ensure you have:
 
 - **Node.js 20+** installed (see [AWS guide for installing Node.js on EC2](https://docs.aws.amazon.com/sdk-for-javascript/v2/developer-guide/setting-up-node-on-ec2-instance.html))
 - **AWS CLI** configured with credentials (`aws configure`) - see [AWS CLI Configuration guide](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html)
@@ -27,7 +25,7 @@ For local deployment (Option A), ensure you have:
 
 ### 1. Update Configuration File
 
-Edit `infra-cdk/config.yaml` to customize your deployment:
+Edit `config.yaml` to customize your deployment:
 
 ```yaml
 stack_name_base: your-project-name # Change this to your preferred stack name (max 35 chars)
@@ -45,7 +43,7 @@ backend:
 
 ### Deployment Types
 
-FAST supports two deployment types for AgentCore Runtime. Set `deployment_type` in `infra-cdk/config.yaml`:
+FAST supports two deployment types for AgentCore Runtime. Set `deployment_type` in `config.yaml`:
 
 | Type | Description |
 |------|-------------|
@@ -69,7 +67,7 @@ FAST supports two deployment types for AgentCore Runtime. Set `deployment_type` 
 
 ### VPC Deployment (Private Network)
 
-By default, the AgentCore Runtime runs in PUBLIC network mode with internet access. To deploy the runtime into an existing VPC for private network isolation, set `network_mode: VPC` in `infra-cdk/config.yaml` and provide your VPC details.
+By default, the AgentCore Runtime runs in PUBLIC network mode with internet access. To deploy the runtime into an existing VPC for private network isolation, set `network_mode: VPC` in `config.yaml` and provide your VPC details.
 
 #### What runs inside vs outside the VPC
 
@@ -159,11 +157,6 @@ cd ..
 python scripts/deploy-frontend.py
 ```
 
-**No local tooling (just Python + AWS CLI):**
-```bash
-python scripts/deploy-with-codebuild.py
-```
-
 ### Option A: Deploy Locally (CDK + Docker)
 
 This path requires the full set of prerequisites listed above (Node.js, Docker, CDK, Python).
@@ -251,22 +244,6 @@ You will see the URL for application in the script's output, which will look sim
 1. You'll be prompted to change your temporary password on first login
 
 ---
-
-### Option B: Deploy via CodeBuild
-
-Requires only Python 3.11+, AWS CLI, and git — no Node.js, Docker, or CDK needed.
-
-1. Edit `infra-cdk/config.yaml` (see [Configuration](#configuration) above)
-2. Stage or commit your changes — only git-tracked or staged files are packaged for deployment. Untracked files are skipped and reported as a warning.
-3. Run:
-
-```bash
-python scripts/deploy-with-codebuild.py
-```
-
-The script packages your git-tracked source and runs the full CDK + frontend deploy in the cloud via CodeBuild, streaming logs to your terminal. On success, the build resources (project, IAM role, permission boundary, S3 bucket) are removed; on failure they are retained for debugging (the script prints the console URL and log group) and reused on the next run.
-
-See `scripts/README.md` for details and required IAM permissions.
 
 ## Post-Deployment
 

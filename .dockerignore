@@ -3,8 +3,6 @@ node_modules/
 .git/
 frontend/node_modules/
 frontend/dist/
-infra-cdk/node_modules/
-infra-cdk/cdk.out/
 .ruff_cache/
 __pycache__/
 *.pyc

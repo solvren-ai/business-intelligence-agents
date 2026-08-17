@@ -162,7 +162,7 @@ CMD ["python", "your_agent.py"]
 
 ### Step 4: Update CDK Configuration
 
-In `infra-cdk/config.yaml`:
+In `config.yaml`:
 
 ```yaml
 backend:

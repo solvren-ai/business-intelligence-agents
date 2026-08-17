@@ -13,11 +13,18 @@ deploys nothing. The parts that matter:
 |---|---|
 | `patterns/agui-strands-agent/` | The deployed agent and BI pipeline |
 | `frontend-copilotkit/` | The deployed UI |
-| `infra-terraform/` | Deployment (Terraform, **not** `infra-cdk/`) |
+| `infra-terraform/` | Deployment (Terraform; the upstream CDK stack is gone) |
+| `lambdas/` | Shared Lambda sources — `oauth2-provider/` is packaged by Terraform |
 | `docs/` | Marketplace listing artifacts, runbook, contract drafts |
 
-Ignore `frontend/`, `infra-cdk/`, `test-scripts/`, and other `patterns/*` —
-upstream, undeployed, deliberately retained.
+Ignore `frontend/`, `test-scripts/`, and other `patterns/*` — upstream,
+undeployed, deliberately retained.
+
+`infra-cdk/` was **deleted** (2026-08-16), reversing the earlier keep-for-clean-merges
+decision. Its `lambdas/` and `config.yaml` moved to the project root; only
+`lambdas/oauth2-provider/index.py` is actually consumed, by
+`infra-terraform/modules/backend/oauth2_provider.tf`. Upstream merges will now
+conflict on that directory — resolve by deleting it again.
 
 ## The gate
 

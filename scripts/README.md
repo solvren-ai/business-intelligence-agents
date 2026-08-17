@@ -8,8 +8,8 @@ infrastructure and frontend.
 ### 1. Deploy Infrastructure
 
 ```bash
-cd infra-cdk
-cdk deploy
+cd infra-terraform
+terraform apply
 ```
 
 This deploys the CDK stack. Configuration generation is handled during frontend deployment.
@@ -55,15 +55,7 @@ change anything:
 
 ### CodeBuild Deployment
 
-- `deploy-with-codebuild.py` - Deploys the entire FAST stack (backend + frontend) using a CodeBuild project. No local Node.js, Docker, CDK, or npm required — only Python 3.11+, AWS CLI, and git.
-
-```bash
-python scripts/deploy-with-codebuild.py
-```
-
-Packages your git-tracked source and runs the full deployment in the cloud via a CodeBuild project, streaming logs to your terminal. On a **successful** build, all created resources (S3 source bucket, CodeBuild project, IAM role, permission boundary) are removed. On a **failed** build, they are retained for debugging and reused on the next run.
-
-Only git-tracked or staged files are deployed — stage or commit first, as untracked files are skipped with a warning. This does not remove your deployed FAST stack; to tear that down, run `cd infra-cdk && cdk destroy`, or `aws cloudformation delete-stack --stack-name <stack_name_base>` if you don't have CDK installed locally.
+Removed. `deploy-with-codebuild.py` drove a CDK deploy (`cdk bootstrap` / `cdk deploy --all`) and stopped working when `infra-cdk/` was dropped from this fork. Deploy with Terraform instead — see [`infra-terraform/README.md`](../infra-terraform/README.md). To tear down, run `cd infra-terraform && terraform destroy`.
 
 The IAM role has `AdministratorAccess` constrained by a permission boundary that denies dangerous actions (`iam:CreateUser`, `iam:CreateAccessKey`, `organizations:*`, etc.) to prevent privilege escalation.
 
@@ -101,8 +93,8 @@ Your IAM user/role needs these permissions to run the script:
 For brand new installations, simply run:
 
 ```bash
-cd infra-cdk
-cdk deploy
+cd infra-terraform
+terraform apply
 cd ..
 python scripts/deploy-frontend.py
 ```

@@ -107,7 +107,7 @@ infra-terraform/
         └── ssm.tf             # SSM parameters + Secrets Manager
 ```
 
-> **Note:** Feedback and OAuth2 provider Lambda code is shared from `infra-cdk/lambdas/`. The zip-packager Lambda is Terraform-specific and lives under `infra-terraform/lambdas/`.
+> **Note:** Feedback and OAuth2 provider Lambda code is shared from `lambdas/` at the project root. The zip-packager Lambda is Terraform-specific and lives under `infra-terraform/lambdas/`.
 
 ## Deployment Order
 

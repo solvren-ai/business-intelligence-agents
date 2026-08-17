@@ -2,7 +2,7 @@
 
 This guide walks you through deploying the Fullstack AgentCore Solution Template (FAST) to AWS using Terraform.
 
-> **CDK alternative:** This guide covers Terraform deployment. FAST also supports AWS CDK -- see [Deployment Guide](DEPLOYMENT.md) for the CDK deployment guide. We recommend choosing one infrastructure tool and deleting the other directory (`infra-cdk/` or `infra-terraform/`) from your fork to keep things clean.
+> **This is the deployment path for this fork.** The upstream CDK stack (`infra-cdk/`) has been removed; [Deployment Guide](DEPLOYMENT.md) is kept only as an architecture reference and its commands no longer run.
 
 ## Prerequisites
 

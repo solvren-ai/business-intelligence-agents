@@ -66,7 +66,7 @@ The Cognito User Pool is configured with `featurePlan: ESSENTIALS`. This is requ
 
 ### V3 Pre-Token Lambda
 
-**File:** `infra-cdk/lambdas/pretoken-v3/index.py`
+**File:** `lambdas/pretoken-v3/index.py`
 
 This Lambda fires on every token generation event (both user login and M2M). It only processes M2M flows (`TokenGeneration_ClientCredentials`) and skips user login flows.
 
@@ -142,7 +142,7 @@ To switch versions: edit `gateway/policies/policy.cedar` (comment out one versio
 ### Policy Engine Custom Resource
 
 **Files:**
-- `infra-cdk/lambdas/cedar-policy/index.py` — Custom Resource Lambda
+- `lambdas/cedar-policy/index.py` — Custom Resource Lambda
 - `infra-cdk/lib/backend-stack.ts` — CDK resource definition
 
 A CloudFormation Custom Resource manages the full Policy Engine lifecycle because no L1/L2 CDK construct exists for AgentCore Policy. The Lambda handles three CloudFormation events:
@@ -203,7 +203,7 @@ Each pattern's `tools/gateway.py` contains both approaches with switching instru
 
 ### Changing Group Assignment
 
-Edit `infra-cdk/lambdas/pretoken-v3/index.py` to replace the `USER_ROLE_MAP` with your own identity resolution. Options:
+Edit `lambdas/pretoken-v3/index.py` to replace the `USER_ROLE_MAP` with your own identity resolution. Options:
 
 - **DynamoDB table (dynamic mapping):** Create a table with the user's `sub` (UUID) as the partition key and `department`/`role` as attributes. The Lambda queries the table using the `verified_user_id` received in `clientMetadata`. This avoids redeployment when group assignments change.
 - **Cognito ListUsers (email-based):** Resolve the user's email from the sub via `cognito-idp:ListUsers`, and match against email substrings. Avoids two-step deployment but requires adding `cognito-idp:ListUsers` permission to the Pre-Token Lambda role.
