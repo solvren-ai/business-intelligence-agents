@@ -67,13 +67,22 @@ SOLVREN-TAI-AGENT-DEPLOY-001
 
 ---
 
-## Product logo — **YOU MUST PROVIDE**
+## Product logo
 
-`.png` or `.jpg`, white or transparent background, 120–640px, 1:1 or 2:1 ratio.
-Upload to S3 and paste the object URL.
+Generated — see `marketplace-assets/`. Identifies the **product**, not the
+company; it sits above the listing title and in search results.
 
-Your seller profile already has a header image — reuse it if it meets the ratio
-and size constraints.
+| File | Ratio |
+|---|---|
+| `product-logo-wide-640x320.png` | 2:1 — **recommended**, product name stays legible at listing size |
+| `product-logo-square-512x512.png` | 1:1 |
+
+This field wants an **S3 object URL**, not a file upload:
+
+```bash
+aws s3 cp docs/marketplace-assets/product-logo-wide-640x320.png \
+  s3://<your-bucket>/marketplace/product-logo.png
+```
 
 ---
 
@@ -177,6 +186,82 @@ If the form enforces the docs' three-keyword rule, use only:
 
 ---
 
+## Pricing dimensions
+
+Service packages the buyer selects. **Prices are not set here** — they remain a
+DECIDE, and dimension 1 cannot be priced honestly until one clean-account
+install has been timed.
+
+Every dimension states that AWS charges are billed to the buyer. A buyer who
+discovers Bedrock costs after purchase is a support ticket and a bad review; one
+who read it in the listing is not.
+
+### Dimension 1
+
+**Display name** `25 / 500`
+```
+Deployment and Enablement
+```
+
+**Description** `896 / 1000`
+```
+We deploy the Target Account Intelligence Agent into your AWS account and hand it over running.
+
+Includes: readiness check of your AWS account; guidance through the Amazon Bedrock model access approval and the AWS Marketplace model subscriptions your account needs; deployment of the full solution; configuration of foundation model selection and the web search provider for your account; and verification that a complete company analysis runs end to end and returns a report supported by cited research.
+
+You receive an installation and teardown runbook, architecture and security model documentation, a live handover session, and the full codebase to keep, extend and operate.
+
+AWS infrastructure and model usage charges are billed directly to you by AWS and are not included in this fee. Typical running cost is approximately 1 USD per month at rest plus 0.55 to 0.90 USD per company analysis.
+```
+
+### Dimension 2
+
+**Display name** `45 / 500`
+```
+Deployment and Enablement with 90-Day Support
+```
+
+**Description** `811 / 1000`
+```
+Everything in Deployment and Enablement, plus 90 days of post-handover support.
+
+During the support period we answer questions by email during business hours, correct reproducible defects in the delivered solution, and advise on configuration changes such as switching foundation models or search providers as your AWS account subscriptions change.
+
+Suited to teams who want a safety net while the solution beds in, or who expect to adjust model selection after launch.
+
+This package does not include operation, monitoring, incident response or an availability service level. The solution runs inside your AWS account on infrastructure we do not control. Managed operation is available as a separate engagement.
+
+AWS infrastructure and model usage charges are billed directly to you by AWS and are not included.
+```
+
+### Dimension 3
+
+**Display name** `24 / 500`
+```
+Custom Agent Development
+```
+
+**Description** `814 / 1000`
+```
+A scoped engagement in which the Target Account Intelligence Agent becomes the starting point for an agent built around your domain.
+
+We begin from the deployed solution and adapt it: changing the research sources it draws on, the structure and content of the reports it produces, the tools available to the agent, and the guardrails and controls applied to it. Typical work includes integrating internal data sources, adding domain-specific analysis stages, and reshaping output for your reporting standards.
+
+Scope, duration and deliverables are agreed before work begins and confirmed in a private offer.
+
+Suited to teams who have validated the approach and want it applied to their own use case rather than target account research.
+
+AWS infrastructure and model usage charges are billed directly to you by AWS.
+```
+
+**Why this shape:** dimension 1 is the door, dimension 3 is where the margin is
+and matches the seller profile's positioning. Dimension 2 exists to catch buyers
+who want reassurance without committing to a managed service — and it explicitly
+excludes an SLA, in the same words as the support field and the contract terms,
+so nobody can reasonably infer a service level that is not measured.
+
+---
+
 ## Related products
 `up to 10, optional`
 
@@ -193,12 +278,16 @@ Skip on first submission — you have no other listings. Revisit once you do.
 
 ---
 
-## Images and videos — **YOU MUST PROVIDE**
+## Images and videos — partly generated
 
 Images: `.png`, no transparency, exactly 780 x 439 px, 16:9.
 Video: `.mp4`, 1920 x 1080, 16:9, 2–3 minutes preferred.
 
-Worth capturing:
+Generated and ready in `marketplace-assets/`: `01-architecture.png` and
+`02-how-it-works.png`, both at exact spec.
+
+Still to capture from the running app — a generated mockup of product output
+would misrepresent it:
 
 1. Chat interface with a completed target account intelligence report card
 2. Opportunity report card with ranked concepts
@@ -222,7 +311,8 @@ ranking signals, which no external draft can see.
 ## Before you submit
 
 - [ ] Replace `[YOUR SUPPORT EMAIL]` and `[YOUR SUPPORT OR CONTACT URL]`
-- [ ] Upload the logo to S3 and paste the object URL
+- [ ] Upload `product-logo-wide-640x320.png` to S3, paste the object URL
+- [ ] Set a price for each pricing dimension
 - [ ] Attach contract terms — see `PROFESSIONAL_SERVICES_TERMS.md`, and confirm
       with AWS whether the SCMP applies to services listings
 - [ ] Set pricing (still marked DECIDE in `MARKETPLACE_LISTING.md`)
