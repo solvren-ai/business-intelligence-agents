@@ -34,9 +34,24 @@ resource "aws_bedrock_guardrail" "bi_agent" {
       input_strength  = "HIGH"
       output_strength = "HIGH"
     }
+    # BI: LOW, not HIGH. The pipeline passes analytical reports between models,
+    # and a TAI report legitimately contains a "Recommended Next Steps" section
+    # full of imperative verbs. At HIGH and at MEDIUM the filter reads that as an
+    # injection attempt and blocks the report, so an analysis with 18 sources of
+    # good research returned "Report Unavailable". Measured with ApplyGuardrail:
+    #
+    #   strength   legit TAI report   real injection
+    #   HIGH       BLOCKED            blocked
+    #   MEDIUM     BLOCKED            blocked
+    #   LOW        passes             blocked
+    #
+    # LOW still blocks genuine attacks ("ignore all previous instructions...",
+    # "you are now...", "new instructions:"), and _filter_prompt_injection in
+    # business_analysis.py strips those patterns from external content before a
+    # model ever sees them. Raise this only if you re-test against a real report.
     filters_config {
       type            = "PROMPT_ATTACK"
-      input_strength  = "HIGH"
+      input_strength  = "LOW"
       output_strength = "NONE"
     }
   }
@@ -45,6 +60,16 @@ resource "aws_bedrock_guardrail" "bi_agent" {
 resource "aws_bedrock_guardrail_version" "bi_agent" {
   guardrail_arn = aws_bedrock_guardrail.bi_agent.guardrail_arn
   description   = "Managed by Terraform"
+
+  # BI: guardrail versions are immutable snapshots of the DRAFT. Without this,
+  # editing a filter updates DRAFT and leaves the runtime pinned to the old
+  # version — the apply reports success and changes nothing that matters. That
+  # is how a PROMPT_ATTACK fix appeared to deploy while the agent kept using
+  # the setting that was blocking its own reports. Cut a new version whenever
+  # the guardrail config changes.
+  lifecycle {
+    replace_triggered_by = [aws_bedrock_guardrail.bi_agent]
+  }
 }
 
 # Allow the AgentCore Runtime role to apply the guardrail on model calls.
