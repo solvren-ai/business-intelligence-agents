@@ -15,13 +15,20 @@ Spec: 780 x 439 px, 16:9, PNG, no transparency (RGB, not RGBA).
 A **separate form field** from the listing images. Spec: PNG or JPG, white or
 transparent background, 120–640 px, 1:1 or 2:1 ratio.
 
+This identifies the **product**, not the seller. It sits above the listing title
+and in search results, so it must read at small sizes.
+
 | File | Ratio | Notes |
 |---|---|---|
-| `logo-wide-640x320.png` | 2:1 | Recommended — the tagline is legible at listing size |
-| `logo-square-512x512.png` | 1:1 | Use where a square avatar is required |
+| `product-logo-wide-640x320.png` | 2:1 | Recommended — product name is legible at listing size |
+| `product-logo-square-512x512.png` | 1:1 | Use where a square avatar is required |
 
-The mark is three coloured nodes converging on one dark node: three research
-agents feeding a single synthesis, which is literally what the pipeline does.
+The mark is a target with three agent nodes converging on the bullseye: the
+target account, researched by the multi-agent pipeline. Both halves of the
+product name in one glyph.
+
+Seller identity belongs on the seller profile, not here — the wide version
+carries a small "by Solvren AI" line, which is the right amount of it.
 
 Regenerate after any change:
 
