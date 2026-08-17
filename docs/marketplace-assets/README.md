@@ -1,0 +1,54 @@
+# Marketplace assets
+
+Images for the AWS Marketplace product listing. Both meet the required spec:
+**780 x 439 px, 16:9, PNG, no transparency (RGB, not RGBA).**
+
+| File | Use |
+|---|---|
+| `01-architecture.png` | How it is built and where it runs |
+| `02-how-it-works.png` | Buyer workflow and the measured value claims |
+
+Regenerate after any change:
+
+```bash
+uv run --no-project --with pillow python make_arch.py
+uv run --no-project --with pillow python make_flow.py
+```
+
+The scripts are the source of truth — edit those, not the PNGs.
+
+## Claims used in the images
+
+Both numbers on `02-how-it-works.png` come from real runtime logs, not
+estimates:
+
+- **2–4 minutes** — an analysis of Loyalty Juggernaut ran 2m04s
+  (`ANALYZE` → `ANALYZE_COMPLETE`)
+- **18 sources** — `evidence_sources=18` on that run
+
+If the pipeline changes, re-measure before reusing these figures. They are
+public claims on a listing carrying the company name.
+
+## Still needed — these cannot be generated
+
+**Product logo.** Brand identity, not a diagram. Requirements: `.png`/`.jpg`,
+white or transparent background, 120–640 px, 1:1 or 2:1 ratio. The seller
+profile already has a header image; reuse it if it fits the constraints.
+
+**Product screenshots.** Real UI captures of a completed report card, the
+opportunity card, and the confirmation card. A generated mockup of application
+output would misrepresent the product — take these from the running app.
+
+**Demo video.** `.mp4`, 1920x1080, 16:9, 2–3 minutes. A screen recording of one
+full analysis, prompt through to both report cards, would be the single most
+persuasive asset on the listing page.
+
+## Uploading
+
+Images upload directly in the listing form. The **logo** needs an Amazon S3
+object URL:
+
+```bash
+aws s3 cp logo.png s3://<your-bucket>/marketplace/logo.png
+# then make it readable and use the object URL in the form
+```
