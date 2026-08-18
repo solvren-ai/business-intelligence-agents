@@ -24,10 +24,20 @@ locals {
 # =============================================================================
 
 resource "aws_s3_bucket" "access_logs" {
+  #checkov:skip=CKV_AWS_144: no cross-region replication: access logs are operational data, expired on a lifecycle rule
+  #checkov:skip=CKV_AWS_145: SSE-S3 is sufficient; S3 log delivery cannot write to a CMK-encrypted bucket without extra key policy work
+  #checkov:skip=CKV2_AWS_62: no event notifications: nothing consumes access log object events
   bucket_prefix = "${lower(var.stack_name_base)}-access-logs-"
   force_destroy = true
 
 
+}
+
+resource "aws_s3_bucket_versioning" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "access_logs" {
@@ -49,6 +59,19 @@ resource "aws_s3_bucket_lifecycle_configuration" "access_logs" {
     expiration {
       days = var.access_logs_expiry_days
     }
+
+    # The bucket is versioned, so `expiration` only writes a delete marker and
+    # the old version lingers, billed, forever. This is what actually reclaims
+    # the storage.
+    noncurrent_version_expiration {
+      noncurrent_days = var.access_logs_expiry_days
+    }
+
+    # Interrupted multipart uploads are invisible in the console but still
+    # billed. Reap them so a failed upload can't accrue storage forever.
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 }
 
@@ -57,6 +80,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "access_logs" {
 # =============================================================================
 
 resource "aws_s3_bucket" "staging" {
+  #checkov:skip=CKV_AWS_144: no cross-region replication: staging artifacts are rebuilt by the next deploy
+  #checkov:skip=CKV_AWS_145: SSE-S3 is sufficient for short-lived deployment bundles
+  #checkov:skip=CKV2_AWS_62: no event notifications: Amplify pulls the bundle, nothing subscribes
   bucket_prefix = "${lower(var.stack_name_base)}-staging-"
   force_destroy = true
 
@@ -88,6 +114,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "staging" {
 
     expiration {
       days = var.staging_bucket_expiry_days
+    }
+
+    # Versioning is enabled above, so expired objects survive as noncurrent
+    # versions unless they are expired explicitly too.
+    noncurrent_version_expiration {
+      noncurrent_days = var.staging_bucket_expiry_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
   }
 }

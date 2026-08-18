@@ -52,6 +52,11 @@ resource "aws_iam_role_policy_attachment" "bi_pre_token_logs" {
 }
 
 resource "aws_lambda_function" "bi_pre_token" {
+  #checkov:skip=CKV_AWS_115: Cognito invokes this synchronously during token generation; concurrency is bounded by the sign-in rate, and a reservation would risk throttling logins
+  #checkov:skip=CKV_AWS_116: no DLQ: invoked synchronously by Cognito, which surfaces the failure to the sign-in flow
+  #checkov:skip=CKV_AWS_117: not in a VPC: performs no network calls, only claim mapping on the token payload
+  #checkov:skip=CKV_AWS_272: code signing not used: first-party code built in CI
+  #checkov:skip=CKV_AWS_50: no X-Ray: a 5s claim-mapping function on the login path, where tracing cost outweighs the signal
   function_name    = "${var.stack_name_base}-bi-pre-token"
   role             = aws_iam_role.bi_pre_token.arn
   runtime          = "python3.13"

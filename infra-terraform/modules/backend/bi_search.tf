@@ -10,6 +10,8 @@
 # it is not readable from the AgentCore console or a describe call.
 
 resource "aws_secretsmanager_secret" "bi_search_api_key" {
+  #checkov:skip=CKV2_AWS_57: no automatic rotation: this is a third-party search provider API key with no rotation API to call. Rotation is a manual operator action
+  #checkov:skip=CKV_AWS_149: default AWS-managed key is sufficient; a CMK adds key management for a single low-value API key
   count       = var.search_api_key == "" ? 0 : 1
   name        = "/${var.stack_name_base}/search_api_key"
   description = "API key for the agent's web search provider"

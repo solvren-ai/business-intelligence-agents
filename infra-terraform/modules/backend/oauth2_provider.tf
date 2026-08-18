@@ -21,8 +21,10 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_cloudwatch_log_group" "oauth2_provider" {
+  #checkov:skip=CKV_AWS_158: default CloudWatch encryption is sufficient
+  #checkov:skip=CKV_AWS_338: retention follows var.log_retention_days (default 7); these are apply-time lifecycle logs, not an audit trail requiring a year
   name              = "/aws/lambda/${var.stack_name_base}-oauth2-provider"
-  retention_in_days = 7
+  retention_in_days = local.log_retention_days
 
 }
 
@@ -142,6 +144,11 @@ data "archive_file" "oauth2_provider" {
 }
 
 resource "aws_lambda_function" "oauth2_provider" {
+  #checkov:skip=CKV_AWS_115: lifecycle Lambda invoked only by Terraform during apply
+  #checkov:skip=CKV_AWS_116: no DLQ: invoked synchronously during apply, failures fail the apply
+  #checkov:skip=CKV_AWS_117: not in a VPC: calls public AWS APIs only
+  #checkov:skip=CKV_AWS_272: code signing not used: first-party code
+  #checkov:skip=CKV_AWS_50: no X-Ray: runs only during terraform apply
   filename         = data.archive_file.oauth2_provider.output_path
   function_name    = "${var.stack_name_base}-oauth2-provider"
   role             = aws_iam_role.oauth2_provider.arn

@@ -12,6 +12,7 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_ssm_parameter" "runtime_arn" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/runtime-arn"
   description = "AgentCore Runtime ARN"
   type        = "String"
@@ -20,6 +21,7 @@ resource "aws_ssm_parameter" "runtime_arn" {
 }
 
 resource "aws_ssm_parameter" "cognito_user_pool_id" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/cognito-user-pool-id"
   description = "Cognito User Pool ID"
   type        = "String"
@@ -28,6 +30,7 @@ resource "aws_ssm_parameter" "cognito_user_pool_id" {
 }
 
 resource "aws_ssm_parameter" "cognito_user_pool_client_id" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/cognito-user-pool-client-id"
   description = "Cognito User Pool Client ID"
   type        = "String"
@@ -36,6 +39,7 @@ resource "aws_ssm_parameter" "cognito_user_pool_client_id" {
 }
 
 resource "aws_ssm_parameter" "machine_client_id" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/machine_client_id"
   description = "Machine Client ID for M2M authentication"
   type        = "String"
@@ -44,6 +48,7 @@ resource "aws_ssm_parameter" "machine_client_id" {
 }
 
 resource "aws_ssm_parameter" "cognito_provider" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/cognito_provider"
   description = "Cognito domain URL for token endpoint"
   type        = "String"
@@ -52,6 +57,7 @@ resource "aws_ssm_parameter" "cognito_provider" {
 }
 
 resource "aws_ssm_parameter" "gateway_url" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   name        = "${local.ssm_parameter_prefix}/gateway_url"
   description = "AgentCore Gateway URL"
   type        = "String"
@@ -61,6 +67,7 @@ resource "aws_ssm_parameter" "gateway_url" {
 
 # Agent Code Bucket (zip mode only) - matches CDK's AgentCodeBucketNameParam
 resource "aws_ssm_parameter" "agent_code_bucket" {
+  #checkov:skip=CKV2_AWS_34: non-secret identifier (ARN/ID/URL); SecureString would add a KMS key and cost for a value that is already public
   count = local.is_zip ? 1 : 0
 
   name        = "${local.ssm_parameter_prefix}/agent-code-bucket"
@@ -76,6 +83,8 @@ resource "aws_ssm_parameter" "agent_code_bucket" {
 # -----------------------------------------------------------------------------
 
 resource "aws_secretsmanager_secret" "machine_client_secret" {
+  #checkov:skip=CKV2_AWS_57: no automatic rotation: the value is the Cognito M2M client secret, rotated by recreating the client, not by a rotation Lambda
+  #checkov:skip=CKV_AWS_149: default AWS-managed key is sufficient
   name        = "${local.ssm_parameter_prefix}/machine_client_secret"
   description = "Machine Client Secret for M2M authentication"
 

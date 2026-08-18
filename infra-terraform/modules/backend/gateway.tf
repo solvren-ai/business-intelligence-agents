@@ -11,6 +11,7 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_cloudwatch_log_group" "tool_lambda" {
+  #checkov:skip=CKV_AWS_158: default CloudWatch encryption is sufficient
   name              = "/aws/lambda/${var.stack_name_base}-sample-tool"
   retention_in_days = local.log_retention_days
 
@@ -68,6 +69,11 @@ data "archive_file" "tool_lambda" {
 }
 
 resource "aws_lambda_function" "sample_tool" {
+  #checkov:skip=CKV_AWS_115: utility tool Lambda; the account-wide concurrency limit is the effective bound
+  #checkov:skip=CKV_AWS_116: no DLQ: invoked synchronously by the Gateway, which surfaces the error
+  #checkov:skip=CKV_AWS_117: not in a VPC: calls public AWS APIs only
+  #checkov:skip=CKV_AWS_272: code signing not used: first-party code built in CI
+  #checkov:skip=CKV_AWS_50: no X-Ray: a 30s utility tool where tracing adds cost without answering a question we ask. Tracing is enabled on the bridge Lambda, where latency matters
   function_name = "${var.stack_name_base}-sample-tool"
   role          = aws_iam_role.tool_lambda.arn
   handler       = "sample_tool_lambda.handler"

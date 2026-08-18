@@ -47,6 +47,7 @@ data "archive_file" "bi_copilotkit" {
 }
 
 resource "aws_cloudwatch_log_group" "bi_copilotkit" {
+  #checkov:skip=CKV_AWS_158: default CloudWatch encryption is sufficient; a CMK adds key management and cost without a threat model that justifies it
   name              = "/aws/lambda/${var.stack_name_base}-copilotkit-runtime"
   retention_in_days = local.log_retention_days
 }
@@ -73,7 +74,19 @@ resource "aws_iam_role_policy_attachment" "bi_copilotkit_logs" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+# Required by tracing_config below. Without it the function still runs but
+# emits no segments, which is the silent-failure mode worth avoiding.
+resource "aws_iam_role_policy_attachment" "bi_copilotkit_xray" {
+  role       = aws_iam_role.bi_copilotkit.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 resource "aws_lambda_function" "bi_copilotkit" {
+  #checkov:skip=CKV_AWS_115: reserved concurrency cannot be set: this account's Lambda limit is 10, and any reservation drops unreserved capacity below the required minimum. See the comment below
+  #checkov:skip=CKV_AWS_116: no DLQ: invoked synchronously over a Function URL, so failures return to the caller rather than being retried asynchronously
+  #checkov:skip=CKV_AWS_117: not in a VPC: calls the public AgentCore endpoint and would need a NAT gateway for no isolation benefit
+  #checkov:skip=CKV_AWS_173: environment variables hold non-secret config (pool IDs, URLs); the default AWS-managed key is sufficient
+  #checkov:skip=CKV_AWS_272: code signing not used: this is first-party code built in CI, not a third-party artifact
   function_name    = "${var.stack_name_base}-copilotkit-runtime"
   role             = aws_iam_role.bi_copilotkit.arn
   runtime          = "nodejs20.x"
@@ -86,6 +99,15 @@ resource "aws_lambda_function" "bi_copilotkit" {
   # browser got nothing. 900s is the Lambda maximum.
   timeout     = 900
   memory_size = 1024
+
+  # This Lambda holds a stream open for minutes against the AgentCore runtime;
+  # when a request is slow the only question that matters is which hop was slow.
+  # The runtime already exports X-Ray segments (see the XRayTracing sid in
+  # runtime.tf), so tracing here joins the same trace rather than starting a
+  # blind one.
+  tracing_config {
+    mode = "Active"
+  }
 
   # No reserved concurrency: this account's Lambda limit is the new-account
   # default of 10, so any reservation drops unreserved capacity below the
@@ -115,6 +137,7 @@ resource "aws_lambda_function" "bi_copilotkit" {
 }
 
 resource "aws_lambda_function_url" "bi_copilotkit" {
+  #checkov:skip=CKV_AWS_258: authorization_type=NONE is deliberate: IAM auth cannot work for a browser client. The Lambda verifies the Cognito JWT itself and fails closed. See the comments in this block and cognitoAuth in runtime.ts
   function_name      = aws_lambda_function.bi_copilotkit.function_name
   authorization_type = "NONE"
   invoke_mode        = "RESPONSE_STREAM"
@@ -128,6 +151,7 @@ resource "aws_lambda_function_url" "bi_copilotkit" {
 }
 
 resource "aws_ssm_parameter" "bi_copilotkit_url" {
+  #checkov:skip=CKV2_AWS_34: stores the public Function URL; nothing secret to encrypt
   name        = "/${var.stack_name_base}/copilotkit-runtime-url"
   type        = "String"
   value       = "${aws_lambda_function_url.bi_copilotkit.function_url}copilotkit"

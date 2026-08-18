@@ -374,6 +374,7 @@ locals {
 }
 
 resource "aws_security_group" "runtime_default" {
+  #checkov:skip=CKV2_AWS_5: false positive: attached to the AgentCore runtime via network_configuration when network_mode is VPC, which checkov cannot resolve through the count/conditional
   count = var.backend_network_mode == "VPC" && length(var.backend_vpc_security_group_ids) == 0 ? 1 : 0
 
   name        = "${var.stack_name_base}-agentcore-runtime-sg"

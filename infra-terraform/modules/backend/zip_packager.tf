@@ -16,6 +16,11 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "agent_code" {
+  #checkov:skip=CKV_AWS_18: no access logging: holds build artifacts written only by the packager Lambda during apply, and exists only in zip mode (count = local.is_zip)
+  #checkov:skip=CKV_AWS_144: no cross-region replication: contents are rebuilt from source on every apply
+  #checkov:skip=CKV_AWS_145: SSE-S3 (AES256) is configured below; a CMK adds cost without a matching threat model
+  #checkov:skip=CKV2_AWS_61: no lifecycle rule: versioned build artifacts, rewritten each apply and destroyed with the stack
+  #checkov:skip=CKV2_AWS_62: no event notifications: nothing consumes object events on this bucket
   count = local.is_zip ? 1 : 0
 
   bucket        = "${var.stack_name_base}-agent-code-${local.account_id}"
@@ -124,6 +129,7 @@ resource "aws_iam_role_policy" "zip_packager" {
 # -----------------------------------------------------------------------------
 
 resource "aws_cloudwatch_log_group" "zip_packager" {
+  #checkov:skip=CKV_AWS_158: default CloudWatch encryption is sufficient
   count = local.is_zip ? 1 : 0
 
   name              = "/aws/lambda/${var.stack_name_base}-zip-packager"
@@ -144,6 +150,11 @@ data "archive_file" "zip_packager" {
 }
 
 resource "aws_lambda_function" "zip_packager" {
+  #checkov:skip=CKV_AWS_115: build-time packager, invoked only during apply in zip mode
+  #checkov:skip=CKV_AWS_116: no DLQ: invoked synchronously by Terraform
+  #checkov:skip=CKV_AWS_117: not in a VPC: pulls wheels from PyPI, which a VPC would require a NAT gateway to reach
+  #checkov:skip=CKV_AWS_272: code signing not used: first-party code
+  #checkov:skip=CKV_AWS_50: no X-Ray: runs only during terraform apply
   count = local.is_zip ? 1 : 0
 
   function_name = "${var.stack_name_base}-zip-packager"
